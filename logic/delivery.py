@@ -129,7 +129,6 @@ class DeliveryMixin(OpsMixin):
         self.log(uid, "Route closed", f"#{rid}", f"{back} stops back")
         return {"back": back}
 
-    # ------------------------------------------------------------ COD cash (T14)
     def cod_summary(self, uid: int) -> dict[str, Any]:
         self.need(self.is_staff(uid) or self.is_driver(uid), "Cash on delivery is for the hub team and drivers.")
         driver = uid if self.is_driver(uid) else None

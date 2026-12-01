@@ -110,7 +110,7 @@ class SmokeTest(unittest.TestCase):
             exe = next((c for c in (os.environ.get("CHROME_PATH"), "/usr/bin/google-chrome") if c and os.path.exists(c)), None)
             try:
                 browser = pw.chromium.launch(executable_path=exe, args=["--no-sandbox"])
-            except Exception as exc:                       # no browser installed: skip, do not fail
+            except Exception as exc:
                 self.skipTest(f"no browser available: {exc}".splitlines()[0])
             errors: list[str] = []
             for uid, mode, pages in (("14", "c", PAGES_C), ("2", "h", PAGES_H), ("1", "h", PAGES_A), ("5", "d", PAGES_D)):

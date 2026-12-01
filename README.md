@@ -1,4 +1,12 @@
+# ParcelWay - Courier and Parcel Tracking
 
+Python app for courier companies: tracking timeline, shipping quotes, hub scanning, driver routes and cash on delivery.
+
+## Run
+
+    python app.py
+
+Demo data is created on first run. All names and records in the demo data are made up.
 
 ---
 

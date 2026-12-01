@@ -1,6 +1,6 @@
 """Static demo content for ParcelWay."""
 
-BRANCHES = [  # code, name, city, region, kind, lat, lon
+BRANCHES = [
     ("CAI", "Cairo Central Hub", "Cairo", "Greater Cairo", "hub", 30.0444, 31.2357),
     ("GIZ", "Giza Station", "Giza", "Greater Cairo", "station", 30.0131, 31.2089),
     ("NSR", "Nasr City Station", "Nasr City", "Greater Cairo", "station", 30.0626, 31.3219),
@@ -16,27 +16,27 @@ BRANCHES = [  # code, name, city, region, kind, lat, lon
 ]
 EXTRA_CITIES = [("Maadi", "Greater Cairo"), ("Heliopolis", "Greater Cairo"), ("6th of October", "Greater Cairo"), ("Zagazig", "Delta"), ("Ismailia", "Canal"), ("Damanhour", "Delta"), ("Fayoum", "Upper Egypt")]
 
-SERVICES = [  # code, name, sla, cutoff, multiplier, note
+SERVICES = [
     ("same_day", "Same Day", 0, 14, 1.6, "Inside one city, order before 14:00"),
     ("express", "Express", 1, 18, 1.35, "Next working day between major cities"),
     ("standard", "Standard", 3, 18, 1.0, "Door to door in about 3 working days"),
     ("economy", "Economy", 5, 18, 0.8, "Lowest price, 5 working days"),
 ]
-RATES = {1: (35.0, 4.0), 2: (45.0, 5.0), 3: (60.0, 6.0), 4: (80.0, 8.0)}  # zone: base, per half kilo (standard)
+RATES = {1: (35.0, 4.0), 2: (45.0, 5.0), 3: (60.0, 6.0), 4: (80.0, 8.0)}
 HOLIDAYS = [("2026-12-25", "Christmas (Coptic Jan 7 shifted for demo)"), ("2027-01-07", "Coptic Christmas"), ("2027-01-25", "Revolution Day")]
 PROMOS = [("WELCOME10", 10, "2027-12-31", 500), ("SUMMER15", 15, "2027-09-30", 200), ("OLD20", 20, "2025-01-01", 0)]
 
-STAFF = [  # name, role, title, color, branch code
+STAFF = [
     ("Mariam Fouad", "admin", "Network operations manager", "#4D148C", "CAI"),
     ("Tamer Saad", "hub", "Hub supervisor, Cairo", "#FF6200", "CAI"),
     ("Dalia Wagdy", "hub", "Hub supervisor, Alexandria", "#FF6200", "ALX"),
     ("Ayman Zaki", "hub", "Hub supervisor, Assiut", "#FF6200", "AST"),
 ]
-DRIVERS = [  # name, branch, vehicle kind
+DRIVERS = [
     ("Hossam Ragab", "CAI", "van"), ("Karim Lotfy", "CAI", "bike"), ("Walid Shaker", "CAI", "bike"), ("Mostafa Sobhy", "GIZ", "van"), ("Adel Tawfik", "NSR", "bike"),
     ("Samir Barakat", "ALX", "van"), ("Yehia Mansour", "ALX", "bike"), ("Gamal Hafez", "MNS", "van"), ("Nabil Ezzat", "AST", "van"),
 ]
-CUSTOMERS = [  # name, company, account, limit, city
+CUSTOMERS = [
     ("Rania Helmy", "Nile Fashion House", "account", 60000, "Cairo"),
     ("Youssef Amin", "", "cash", 0, "Giza"),
     ("Salma Gaber", "Delta Books", "account", 25000, "Mansoura"),

@@ -10,7 +10,6 @@ from logic.shipping import ShippingMixin
 
 
 class OpsMixin(ShippingMixin):
-    # ------------------------------------------------------------ scans
     SCAN_TARGETS = ("picked_up", "at_origin_hub", "at_dest_hub", "out_for_delivery", "on_hold")
 
     def scan(self, uid: int, code: str, status: str, branch_id: int | None = None, note: str = "") -> dict[str, Any]:
@@ -47,7 +46,6 @@ class OpsMixin(ShippingMixin):
         self.db.update("shipments", sid, {"hold_reason": ""})
         self.db.run("UPDATE exceptions SET status = 'resolved', resolved = ? WHERE shipment_id = ? AND kind = 'stuck' AND status = 'open'", [core.stamp(), sid])
 
-    # ------------------------------------------------------------ exceptions and flags
     def open_exception(self, sid: int, kind: str, note: str, owner: int | None = None) -> None:
         if self.db.row("SELECT 1 AS x FROM exceptions WHERE shipment_id = ? AND kind = ? AND status = 'open'", [sid, kind]):
             return
@@ -79,7 +77,6 @@ class OpsMixin(ShippingMixin):
         self.db.update("exceptions", xid, {"status": "resolved", "resolved": core.stamp(), "owner_id": uid, "note": (note.strip() or x["note"] if x else "")})
         self.log(uid, "Exception resolved", f"#{xid}", note)
 
-    # ------------------------------------------------------------ return to sender (T19)
     def return_to_sender(self, uid: int, sid: int, note: str = "") -> dict[str, Any]:
         self.need(self.is_staff(uid), "Only the hub team returns a shipment.")
         s = self.shipment(sid)
@@ -116,7 +113,6 @@ class OpsMixin(ShippingMixin):
         self.log(uid, "Return to sender", s["waybill"], waybill)
         return {"id": rid, "waybill": waybill, "price": half}
 
-    # ------------------------------------------------------------ manifests (T10)
     def manifests(self, uid: int, status: str = "") -> list[dict[str, Any]]:
         self.need(self.is_staff(uid), "Only the hub team sees manifests.")
         sql = ("SELECT m.*, f.name AS from_name, t.name AS to_name, v.plate, (SELECT COUNT(*) FROM manifest_items i WHERE i.manifest_id = m.id) AS items, "
@@ -202,7 +198,6 @@ class OpsMixin(ShippingMixin):
         self.log(uid, "Manifest arrived", m["code"], f"{n} parcels")
         return {"parcels": n}
 
-    # ------------------------------------------------------------ routes (T11)
     def ready_for_delivery(self, branch_id: int) -> list[dict[str, Any]]:
         return self.db.rows("SELECT s.id, s.waybill, s.recipient_name, s.recipient_street, s.recipient_city, s.chargeable_kg, s.cod_amount, s.eta, s.status, s.attempts FROM shipments s WHERE s.dest_branch_id = ? "
                             "AND ((s.status IN ('at_dest_hub','failed_attempt') ) OR (s.status = 'at_origin_hub' AND s.origin_branch_id = s.dest_branch_id)) "
@@ -307,7 +302,6 @@ class OpsMixin(ShippingMixin):
         self.log(uid, "Routes planned", day, f"{added} stops")
         return {"routes": len(routes), "stops": added}
 
-    # ------------------------------------------------------------ network and dashboard
     def hub_dashboard(self, uid: int) -> dict[str, Any]:
         self.need(self.is_staff(uid), "Only the hub team sees the dashboard.")
         self.refresh_flags()

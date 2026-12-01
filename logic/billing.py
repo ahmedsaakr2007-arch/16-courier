@@ -10,7 +10,6 @@ from logic.delivery import DeliveryMixin
 
 
 class BillingMixin(DeliveryMixin):
-    # ------------------------------------------------------------ invoices (T17)
     def generate_invoices(self, uid: int, period: str = "") -> dict[str, Any]:
         self.need(self.is_staff(uid), "Only the hub team issues invoices.")
         period = period or core.today().strftime("%Y-%m")
@@ -80,7 +79,6 @@ class BillingMixin(DeliveryMixin):
         u = self.user(uid)
         return {"limit": u["credit_limit"], "used": self.unpaid_total(uid), "type": u["account_type"], "company": u["company"]}
 
-    # ------------------------------------------------------------ claims (T16)
     def open_claim(self, uid: int, sid: int, kind: str, amount: float, description: str) -> int:
         s = self.shipment(sid)
         self.need(s["customer_id"] == uid or self.is_staff(uid), "This is not your shipment.")
@@ -134,7 +132,6 @@ class BillingMixin(DeliveryMixin):
         self.log(uid, "Claim " + decision, f"#{cid}", note)
         return {"status": decision}
 
-    # ------------------------------------------------------------ reports
     def reports(self, uid: int) -> dict[str, Any]:
         self.need(self.is_staff(uid), "Only the hub team sees reports.")
         rows = lambda sql, a=(): self.db.rows(sql, a)  # noqa: E731

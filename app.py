@@ -17,7 +17,7 @@ from logic.hub import ParcelWayHub
 
 def get_hub() -> ParcelWayHub:
     db = Database()
-    if not os.path.exists(db.path):        # first run: build and fill the database
+    if not os.path.exists(db.path):
         print("Empty database - loading sample data (a few seconds) ...")
         seed(db.path)
     db.connect()

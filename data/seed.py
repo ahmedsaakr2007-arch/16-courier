@@ -88,7 +88,6 @@ def seed(path: str) -> None:
     def drivers_of(branch_id: int) -> list[dict[str, Any]]:
         return [d for d in drivers if d["branch"] == branch_id] or drivers
 
-    # ------------------------------------------------------------ history (backdated)
     def retime(sid: int, created: datetime, final: str, fails: int = 0) -> None:
         s = hub.shipment(sid)
         sv = db.row("SELECT * FROM service_levels WHERE id = ?", [s["service_id"]])
@@ -188,10 +187,8 @@ def seed(path: str) -> None:
         if final == "returned":
             db.update("shipments", r["id"], {"status": "failed_attempt"})
             hub._make_return(hub_cai, hub.shipment(r["id"]), "Three failed attempts")
-    # a few late active parcels
     for s in db.rows("SELECT id FROM shipments WHERE status IN ('in_transit','at_origin_hub') ORDER BY id LIMIT 3"):
         db.update("shipments", s["id"], {"eta": (core.today() - timedelta(days=2)).isoformat()})
-    # cash handed in for old days
     by: dict[tuple[int, str], list[dict[str, Any]]] = {}
     for c in db.rows("SELECT * FROM cod_collections ORDER BY collected_at"):
         by.setdefault((c["driver_id"], c["collected_at"][:10]), []).append(c)
@@ -204,13 +201,12 @@ def seed(path: str) -> None:
         for x in rows:
             db.update("cod_collections", x["id"], {"remittance_id": rid})
 
-    # ------------------------------------------------------------ live day: pickups, manifests, routes
     nxt = core.today() + timedelta(days=1)
     hol = hub.holidays()
     nxt = core.next_working(nxt, hol)
     live: dict[str, list[int]] = {k: [] for k in ("A", "B", "C", "D", "E", "F")}
     big = [c for c in custs if c["acc"] == "account"]
-    for i in range(6):  # waiting for pickup
+    for i in range(6):
         cu = big[i % len(big)]
         r = mk(cu, to_city=rnd.choice(["Alexandria", "Cairo", "Assiut", "Mansoura"]), from_city="Cairo" if cu["city"] in ("Cairo", "Giza", "Nasr City", "Maadi", "Heliopolis") else cu["city"])
         live["A"].append(r["id"])
@@ -223,7 +219,7 @@ def seed(path: str) -> None:
                 hub.request_pickup(cu["id"], nxt.isoformat(), rnd.choice(core.SLOTS), sh["sender_street"], sh["sender_city"], sh["sender_region"], len(ids), "Please call at the gate.", None, ids)
             except Exception:
                 pass
-    for i in range(14):  # at Cairo hub, ready to leave
+    for i in range(14):
         cu = rnd.choice(custs[:4] + custs[6:7])
         r = mk(cu, to_city=rnd.choice(["Alexandria", "Alexandria", "Assiut", "Luxor"]), from_city="Cairo", service="express")
         hub.step(r["id"], "picked_up", "", bid["CAI"], hub_cai)
@@ -247,7 +243,6 @@ def seed(path: str) -> None:
             hub.manifest_add(hub_cai, m3, hub.shipment(sid)["waybill"])
         hub.manifest_seal(hub_cai, m3)
         hub.manifest_depart(hub_cai, m3)
-    # a lane arrived into Cairo from Alexandria, same-city parcels at Cairo, then Cairo routes
     arrived: list[int] = []
     for i in range(10):
         cu = rnd.choice(custs[4:6] + custs[0:1])
@@ -284,13 +279,10 @@ def seed(path: str) -> None:
                 hub.deliver(cairo_drivers[0]["id"], s["id"], s["otp"], "")
         elif k == 5:
             hub.fail_delivery(cairo_drivers[0]["id"], s["id"], "Recipient not available", "Called twice, no answer")
-    # tomorrow's planned route in Alexandria
     r3 = hub.create_route(staff_ids["Dalia Wagdy"], [d for d in drivers if d["bc"] == "ALX"][0]["id"], nxt.isoformat())
-    # one delivered cash handed in today
     drv0 = cairo_drivers[0]["id"]
     if db.value("SELECT COUNT(*) FROM cod_collections WHERE driver_id = ? AND remittance_id IS NULL", [drv0], 0) > 1:
         pass
-    # ------------------------------------------------------------ claims, invoices, messages
     delivered = db.rows("SELECT id, eta, delivered_at, customer_id, declared_value, price_total FROM shipments WHERE status = 'delivered' AND delivered_at >= ? ORDER BY id DESC", [ts(now - timedelta(days=12))])
     made = []
     for s in delivered:

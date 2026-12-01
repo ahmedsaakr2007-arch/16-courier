@@ -37,10 +37,8 @@ def build_routes(hub: ParcelWayHub) -> dict[str, Route]:
         "/api/search": lambda q, b: hub.search(me(q, b), q.get("q", "")),
         "/api/notifications": lambda q, b: hub.notifications(me(q, b)),
         "/api/notifications/read": lambda q, b: hub.read_all(me(q, b)),
-        # public tracking and quotes
         "/api/track": lambda q, b: hub.track(q.get("code", "")),
         "/api/quote": lambda q, b: hub.quote(b),
-        # customer
         "/api/customer/home": lambda q, b: hub.customer_home(me(q, b)),
         "/api/shipments": lambda q, b: hub.my_shipments(me(q, b), q.get("status", ""), q.get("q", ""), opt(q.get("customer"))),
         "/api/shipment": lambda q, b: hub.shipment_detail(me(q, b), _int(q.get("id"))),
@@ -65,7 +63,6 @@ def build_routes(hub: ParcelWayHub) -> dict[str, Route]:
         "/api/claims": lambda q, b: hub.claims(me(q, b), q.get("status", "")),
         "/api/claim/open": lambda q, b: hub.open_claim(me(q, b), _int(b.get("shipment")), str(b.get("kind", "")), _f(b.get("amount")), str(b.get("description", ""))),
         "/api/claim/decide": lambda q, b: hub.decide_claim(me(q, b), _int(b.get("id")), str(b.get("decision", "")), str(b.get("note", "")), _f(b.get("amount"), -1) if b.get("amount") not in (None, "") else None),
-        # hub
         "/api/hub/dashboard": lambda q, b: hub.hub_dashboard(me(q, b)),
         "/api/hub/today": lambda q, b: hub.hub_today(me(q, b)),
         "/api/hub/scan": lambda q, b: hub.scan(me(q, b), str(b.get("code", "")), str(b.get("status", "")), opt(b.get("branch")), str(b.get("note", ""))),
@@ -93,7 +90,6 @@ def build_routes(hub: ParcelWayHub) -> dict[str, Route]:
         "/api/cod/payouts": lambda q, b: hub.payouts(me(q, b)),
         "/api/cod/payout": lambda q, b: hub.pay_out(me(q, b), _int(b.get("customer"))),
         "/api/invoices/generate": lambda q, b: hub.generate_invoices(me(q, b), str(b.get("period", ""))),
-        # driver
         "/api/driver/home": lambda q, b: hub.driver_home(me(q, b)),
         "/api/driver/start": lambda q, b: hub.start_route(me(q, b), _int(b.get("id"))),
         "/api/driver/close": lambda q, b: hub.close_route(me(q, b), _int(b.get("id"))),
@@ -102,7 +98,6 @@ def build_routes(hub: ParcelWayHub) -> dict[str, Route]:
         "/api/driver/fail": lambda q, b: hub.fail_delivery(me(q, b), _int(b.get("id")), str(b.get("reason", "")), str(b.get("note", ""))),
         "/api/driver/remit": lambda q, b: hub.remit(me(q, b)),
         "/api/driver/stats": lambda q, b: hub.driver_stats(me(q, b)),
-        # admin
         "/api/reports": lambda q, b: hub.reports(me(q, b)),
         "/api/activity": lambda q, b: hub.activity(me(q, b)),
         "/api/people": lambda q, b: hub.people(me(q, b)),

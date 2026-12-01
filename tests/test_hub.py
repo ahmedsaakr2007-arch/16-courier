@@ -54,7 +54,6 @@ class HubTest(unittest.TestCase):
     def new(self, customer: int | None = None, **over: Any) -> dict[str, Any]:
         return self.hub.create_shipment(customer or self.cash, self.data(**over))
 
-    # T1
     def test_t1_waybill(self):
         code = core.make_waybill(480000123)
         self.assertTrue(core.valid_waybill(code))
@@ -64,7 +63,6 @@ class HubTest(unittest.TestCase):
         r = self.new()
         self.assertEqual(self.hub.track(r["waybill"])["waybill"], r["waybill"])
 
-    # T2
     def test_t2_chargeable_weight(self):
         self.assertEqual(core.volumetric(50, 40, 30), 12.0)
         self.assertEqual(core.chargeable(2.1, 12.0), 12.0)
@@ -73,7 +71,6 @@ class HubTest(unittest.TestCase):
         r = self.new(parcels=[{"l": 50, "w": 40, "h": 30, "kg": 2.0}])
         self.assertEqual(self.hub.shipment(r["id"])["chargeable_kg"], 12.0)
 
-    # T3
     def test_t3_zone_and_price(self):
         self.assertEqual(core.zone_of("Cairo", "Greater Cairo", "Cairo", "Greater Cairo"), 1)
         self.assertEqual(core.zone_of("Cairo", "Greater Cairo", "Giza", "Greater Cairo"), 2)
@@ -83,15 +80,13 @@ class HubTest(unittest.TestCase):
         self.assertEqual(core.base_price(60, 6, 2.0), 60 + 3 * 6)
         self.assertEqual(core.base_price(60, 6, 2.0, 1.35), round(78 * 1.35, 2))
 
-    # T4
     def test_t4_eta_skips_friday_and_cutoff(self):
         thu = datetime(2026, 12, 3, 10, 0)
         self.assertEqual(thu.weekday(), 3)
-        self.assertEqual(core.eta_for(thu, 1, 18, set()), date(2026, 12, 5))      # Friday skipped
-        self.assertEqual(core.eta_for(datetime(2026, 12, 3, 19, 0), 1, 18, set()), date(2026, 12, 6))  # after cutoff, Friday skipped
+        self.assertEqual(core.eta_for(thu, 1, 18, set()), date(2026, 12, 5))
+        self.assertEqual(core.eta_for(datetime(2026, 12, 3, 19, 0), 1, 18, set()), date(2026, 12, 6))
         self.assertEqual(core.eta_for(thu, 3, 18, {"2026-12-06"}), date(2026, 12, 8))
 
-    # T5
     def test_t5_surcharges(self):
         self.assertEqual(core.cod_fee(0), 0)
         self.assertEqual(core.cod_fee(200), 10)
@@ -105,7 +100,6 @@ class HubTest(unittest.TestCase):
         self.assertEqual(q2["discount"], 10.0)
         self.bad("T5", self.hub.quote, {**self.data(), "from_city": "Cairo", "from_region": "Greater Cairo", "to_city": "Alexandria", "to_region": "Alexandria", "promo": "OLD20"})
 
-    # T6
     def test_t6_limits(self):
         self.bad("T6", self.new, parcels=[{"l": 30, "w": 20, "h": 10, "kg": 31}])
         self.bad("T6", self.new, parcels=[{"l": 130, "w": 20, "h": 10, "kg": 2}])
@@ -113,7 +107,6 @@ class HubTest(unittest.TestCase):
         self.bad("T6", self.new, cod=25000)
         self.bad("T6", self.new, description="Live animals for sale")
 
-    # T7 / T8
     def test_t7_t8_flow_and_scan_order(self):
         r = self.new()
         self.bad("T8", self.hub.scan, self.desk, r["waybill"], "at_dest_hub", self.alx)
@@ -126,7 +119,6 @@ class HubTest(unittest.TestCase):
         with self.assertRaises(ValidationError):
             self.hub.scan(self.cash, r["waybill"], "at_origin_hub")
         
-    # T9
     def test_t9_pickup_slots(self):
         d = core.next_working(core.today() + timedelta(days=3), self.hub.holidays())
         b = self.hub.branch_for("Tanta", "Delta")
@@ -141,7 +133,6 @@ class HubTest(unittest.TestCase):
         self.hub.cancel_pickup(self.cash, ids[0])
         self.assertEqual(self.db.value("SELECT status FROM pickups WHERE id = ?", [ids[0]]), "cancelled")
 
-    # T10
     def test_t10_manifest(self):
         a = self.new()
         b = self.new(recipient_city="Mansoura", recipient_region="Delta")
@@ -150,10 +141,10 @@ class HubTest(unittest.TestCase):
             self.hub.scan(self.desk, r["waybill"], "at_origin_hub", self.cai)
         m = self.hub.create_manifest(self.desk, self.cai, self.alx, None)
         self.hub.manifest_add(self.desk, m, a["waybill"])
-        self.bad("T10", self.hub.manifest_add, self.desk, m, b["waybill"])      # wrong lane
-        self.bad("T10", self.hub.manifest_depart, self.desk, m)               # not sealed
+        self.bad("T10", self.hub.manifest_add, self.desk, m, b["waybill"])
+        self.bad("T10", self.hub.manifest_depart, self.desk, m)
         self.hub.manifest_seal(self.desk, m)
-        self.bad("T10", self.hub.manifest_add, self.desk, m, a["waybill"])    # locked
+        self.bad("T10", self.hub.manifest_add, self.desk, m, a["waybill"])
         self.hub.manifest_depart(self.desk, m)
         self.assertEqual(self.hub.shipment(a["id"])["status"], "in_transit")
         self.hub.manifest_arrive(self.desk, m)
@@ -172,14 +163,13 @@ class HubTest(unittest.TestCase):
         rid = self.db.value("SELECT id FROM routes WHERE driver_id = ? AND on_date = ?", [drv, day.isoformat()], 0) or self.hub.create_route(self.desk, drv, day.isoformat())
         return drv, rid
 
-    # T11
     def test_t11_route_rules(self):
         drv, rid = self._route()
         r = self._ready_local()
         self.hub.route_add(self.desk, rid, r["waybill"])
-        self.bad("T11", self.hub.route_add, self.desk, rid, r["waybill"])      # on a route already
+        self.bad("T11", self.hub.route_add, self.desk, rid, r["waybill"])
         far = self.new()
-        self.bad("T11", self.hub.route_add, self.desk, rid, far["waybill"])     # not ready
+        self.bad("T11", self.hub.route_add, self.desk, rid, far["waybill"])
         self.bad("T11", self.hub.create_route, self.desk, drv, self.db.value("SELECT on_date FROM routes WHERE id = ?", [rid]))
         self.db.run("UPDATE vehicles SET capacity_kg = 1.0 WHERE id = (SELECT vehicle_id FROM routes WHERE id = ?)", [rid])
         heavy = self._ready_local(parcels=[{"l": 30, "w": 20, "h": 10, "kg": 4}])
@@ -194,7 +184,6 @@ class HubTest(unittest.TestCase):
             self.hub.start_route(drv, rid)
         return drv, rid, r
 
-    # T12 / T13
     def test_t12_t13_attempts_and_proof(self):
         drv, rid, r = self._out(recipient_phone="0100")
         s = self.hub.shipment(r["id"])
@@ -222,7 +211,6 @@ class HubTest(unittest.TestCase):
         self.assertEqual(self.hub.shipment(r["id"])["status"], "delivered")
         self.assertTrue(self.hub.shipment(r["id"])["delivered_at"])
 
-    # T14
     def test_t14_cod_collect_and_remit(self):
         drv, rid, r = self._out(cod=500)
         s = self.hub.shipment(r["id"])
@@ -239,7 +227,6 @@ class HubTest(unittest.TestCase):
         self.assertTrue(pay)
         self.assertLess(pay[0]["net"], pay[0]["cod"])
 
-    # T15
     def test_t15_cancel(self):
         r = self.new()
         out = self.hub.cancel_shipment(self.cash, r["id"])
@@ -248,7 +235,6 @@ class HubTest(unittest.TestCase):
         self.hub.scan(self.desk, r2["waybill"], "picked_up", self.cai)
         self.bad("T15", self.hub.cancel_shipment, self.cash, r2["id"])
 
-    # T16
     def test_t16_claims(self):
         r = self.new(declared=800)
         self.bad("T16", self.hub.open_claim, self.cash, r["id"], "damaged", 100, "The box was crushed badly.")
@@ -263,7 +249,6 @@ class HubTest(unittest.TestCase):
         self.hub.decide_claim(self.admin, cid, "paid", "paid")
         self.assertEqual(self.db.value("SELECT paid_amount FROM claims WHERE id = ?", [cid]), 600)
 
-    # T17
     def test_t17_credit_and_invoices(self):
         c = self.acct
         self.db.update("users", c, {"credit_limit": 1.0})
@@ -277,7 +262,6 @@ class HubTest(unittest.TestCase):
         self.bad("T17", self.hub.pay_invoice, c, inv["id"], "Card")
         self.bad("T17", self.hub.void_invoice, self.admin, inv["id"])
 
-    # T18
     def test_t18_late_flag(self):
         r = self.new()
         self.db.update("shipments", r["id"], {"eta": (core.today() - timedelta(days=1)).isoformat()})
@@ -287,14 +271,12 @@ class HubTest(unittest.TestCase):
         self.assertEqual(self.hub.shipment(r["id"])["late"], 1)
         self.assertTrue(self.db.row("SELECT 1 AS x FROM exceptions WHERE shipment_id = ? AND kind = 'late'", [r["id"]]))
 
-    # T19
     def test_t19_return_price(self):
         orig = self.db.row("SELECT * FROM shipments WHERE status = 'returned' AND return_of IS NULL LIMIT 1")
         ret = self.db.row("SELECT * FROM shipments WHERE return_of = ?", [orig["id"]])
         self.assertAlmostEqual(ret["price_total"], round(orig["price_total"] / 2, 2), places=2)
         self.assertEqual(ret["recipient_city"], orig["sender_city"])
 
-    # T20
     def test_t20_address_change(self):
         r = self.new()
         self.hub.scan(self.desk, r["waybill"], "picked_up", self.cai)

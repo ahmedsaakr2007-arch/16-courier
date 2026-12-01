@@ -50,7 +50,6 @@ DELAY_DAYS = 2
 PROHIBITED = ["weapons", "explosives", "drugs", "live animals", "cash"]
 CATEGORIES = ["general", "documents", "electronics", "clothing", "cosmetics", "books", "food", "spare parts", "gifts", "medical"]
 REGIONS = ["Greater Cairo", "Alexandria", "Delta", "Canal", "Upper Egypt", "Red Sea"]
-# region distance classes: 0 same, 1 neighbour, 2 far
 _NEAR = {("Greater Cairo", "Delta"), ("Greater Cairo", "Canal"), ("Greater Cairo", "Alexandria"), ("Delta", "Alexandria"), ("Delta", "Canal"),
          ("Greater Cairo", "Upper Egypt"), ("Canal", "Red Sea")}
 REMOTE_CITIES = {"Aswan", "Luxor", "Marsa Alam", "Hurghada", "Siwa", "Sharm El Sheikh"}
@@ -113,7 +112,6 @@ def money(x: float) -> float:
     return round(x + 1e-9, 2)
 
 
-# ---------------------------------------------------------------- T1 waybill
 def check_digit(n: int) -> int:
     return n % 7
 
@@ -133,7 +131,6 @@ def norm_waybill(code: str) -> str:
     return str(code).strip().upper().replace(" ", "").replace("-", "")
 
 
-# ---------------------------------------------------------------- T2 weight
 def volumetric(length: float, width: float, height: float) -> float:
     return round(length * width * height / 5000.0, 2)
 
@@ -143,7 +140,6 @@ def chargeable(actual: float, vol: float) -> float:
     return math.ceil(kg * 2 - 1e-9) / 2
 
 
-# ---------------------------------------------------------------- T3 zone and price
 def zone_of(city_a: str, region_a: str, city_b: str, region_b: str) -> int:
     if city_a.strip().lower() == city_b.strip().lower():
         return 1
@@ -163,7 +159,6 @@ def base_price(base: float, per_half: float, kg: float, multiplier: float = 1.0)
     return money((base + extra * per_half) * multiplier)
 
 
-# ---------------------------------------------------------------- T5 surcharges
 def cod_fee(cod: float) -> float:
     if cod <= 0:
         return 0.0
@@ -185,7 +180,6 @@ def quote(base: float, per_half: float, kg: float, multiplier: float, remote: bo
     return {"base": b, "discount": discount, "fuel": fuel, "extras": extras, "tax": tax, "total": money(sub + tax)}
 
 
-# ---------------------------------------------------------------- T4 eta
 def working_day(d: date, holidays: set[str]) -> bool:
     return d.weekday() != 4 and d.isoformat() not in holidays
 
@@ -213,7 +207,6 @@ def eta_for(created: datetime, sla_days: int, cutoff_hour: int, holidays: set[st
     return add_working_days(start, sla_days, holidays)
 
 
-# ---------------------------------------------------------------- T6 limits
 def limit_problems(kg: float, longest: float, declared: float, cod: float, category: str, description: str) -> list[str]:
     out = []
     if kg > MAX_KG:
@@ -231,7 +224,6 @@ def limit_problems(kg: float, longest: float, declared: float, cod: float, categ
     return out
 
 
-# ---------------------------------------------------------------- T7 / T8 status
 def can_move(current: str, nxt: str) -> bool:
     return nxt in FLOW.get(current, [])
 
@@ -240,12 +232,10 @@ def otp_for(waybill: str) -> str:
     return "%04d" % (sum((i + 3) * ord(c) for i, c in enumerate(waybill)) % 10000)
 
 
-# ---------------------------------------------------------------- T9 pickup
 def pickup_day_ok(day: date, holidays: set[str], ref: date | None = None) -> bool:
     return day >= (ref or today()) and working_day(day, holidays)
 
 
-# ---------------------------------------------------------------- T16 claims
 def claim_window(kind: str, status: str, last_scan: str, delivered_at: str | None, eta: str, ref: datetime | None = None) -> str:
     """Return an empty string when the claim is allowed, else the reason."""
     r = ref or now()

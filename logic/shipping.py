@@ -10,7 +10,6 @@ from logic.base import BaseMixin
 
 
 class ShippingMixin(BaseMixin):
-    # ------------------------------------------------------------ quote
     def promo(self, code: str) -> dict[str, Any] | None:
         if not code.strip():
             return None
@@ -56,7 +55,6 @@ class ShippingMixin(BaseMixin):
         return {"zone": zone, "actual_kg": actual, "volumetric_kg": vol, "chargeable_kg": kg, "from_branch": ob["name"], "to_branch": db_["name"], "options": out,
                 "remote": core.is_remote(d_city), "cod_fee": core.cod_fee(cod), "insurance": core.insurance_fee(declared)}
 
-    # ------------------------------------------------------------ create
     def unpaid_total(self, customer_id: int) -> float:
         a = float(self.db.value("SELECT COALESCE(SUM(total), 0) FROM invoices WHERE customer_id = ? AND status = 'open'", [customer_id], 0.0))
         b = float(self.db.value("SELECT COALESCE(SUM(price_total), 0) FROM shipments WHERE customer_id = ? AND paid = 0 AND invoice_id IS NULL AND status != 'cancelled'", [customer_id], 0.0))
@@ -133,7 +131,6 @@ class ShippingMixin(BaseMixin):
         self.log(uid, "Address changed", s["waybill"], city)
         return {"fee": fee, "dest_branch": db_["name"]}
 
-    # ------------------------------------------------------------ read
     def _decorate(self, s: dict[str, Any]) -> dict[str, Any]:
         s["late"] = 1 if core.is_late(s["eta"], s["status"]) else 0
         return s
@@ -208,7 +205,6 @@ class ShippingMixin(BaseMixin):
     def watchlist(self, uid: int) -> list[dict[str, Any]]:
         return self.db.rows("SELECT s.*, sv.name AS service FROM watchlist w JOIN shipments s ON s.id = w.shipment_id JOIN service_levels sv ON sv.id = s.service_id WHERE w.user_id = ? ORDER BY s.id DESC", [uid])
 
-    # ------------------------------------------------------------ pickups
     def slot_load(self, branch_id: int, day: str) -> dict[str, int]:
         out = {}
         for sl in core.SLOTS:
@@ -262,7 +258,6 @@ class ShippingMixin(BaseMixin):
         self.db.run("DELETE FROM route_stops WHERE pickup_id = ? AND status = 'pending'", [pid])
         self.log(uid, "Pickup cancelled", f"#{pid}")
 
-    # ------------------------------------------------------------ address book
     def addresses(self, uid: int, customer: int | None = None) -> list[dict[str, Any]]:
         owner = customer if (customer and self.is_staff(uid)) else uid
         return self.db.rows("SELECT * FROM addresses WHERE owner_id = ? ORDER BY label, name", [owner])
@@ -284,7 +279,6 @@ class ShippingMixin(BaseMixin):
         self.need(row is not None and row["owner_id"] == uid, "This is not your address.")
         self.db.run("DELETE FROM addresses WHERE id = ?", [aid])
 
-    # ------------------------------------------------------------ support messages
     def thread(self, uid: int, customer: int | None = None) -> dict[str, Any]:
         cust = customer if (customer and self.is_staff(uid)) else uid
         rows = self.db.rows("SELECT m.*, u.name AS sender, u.role AS sender_role, s.waybill FROM messages m JOIN users u ON u.id = m.sender_id LEFT JOIN shipments s ON s.id = m.shipment_id WHERE m.customer_id = ? ORDER BY m.id", [cust])
