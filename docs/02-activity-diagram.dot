@@ -1,0 +1,5 @@
+digraph act { rankdir=TB; bgcolor="white"; node [fontname="DejaVu Sans", fontsize=11]; edge [fontname="DejaVu Sans", fontsize=9, color="#54657a"]; node [shape=box, style="rounded,filled", fillcolor="white", color="#D40511"];
+  subgraph cluster_u { label="Customer and driver"; style=filled; fillcolor="#F4F4F4"; a1 [label="Quote, ship"]; a2 [label="Hand parcel to courier"]; a3 [label="Receive with code"]; }
+  subgraph cluster_s { label="System"; style=filled; fillcolor="#DCCBF3"; b1 [label="T2-T6: weight, zone, price, limits"]; b2 [label="T7-T8: scan flow, linehaul T10"]; b3 [label="T11-T14: route, proof, COD"]; }
+  a1 -> b1 -> a2 -> b2 -> b3 -> a3;
+}

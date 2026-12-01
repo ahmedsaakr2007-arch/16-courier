@@ -1,0 +1,8 @@
+digraph dfd { rankdir=LR; bgcolor="white"; node [fontname="DejaVu Sans", fontsize=11]; edge [fontname="DejaVu Sans", fontsize=9, color="#54657a"];
+  user [label="Customer, hub, driver or admin", shape=box];
+  web [label="Browser app\n(HTML, CSS, JS)", shape=ellipse, style=filled, fillcolor="#FFE680"];
+  api [label="JSON API", shape=ellipse, style=filled, fillcolor="#E6E6E6"];
+  hub [label="ParcelWayHub\nrules T1-T20", shape=ellipse, style=filled, fillcolor="#DCCBF3"];
+  db [label="SQLite\n30 tables", shape=cylinder, style=filled, fillcolor="#FFF1CC"];
+  user -> web [label="clicks"]; web -> api [label="fetch"]; api -> hub [label="call"]; hub -> db [label="SQL"]; db -> hub; hub -> api; api -> web [label="JSON"];
+}

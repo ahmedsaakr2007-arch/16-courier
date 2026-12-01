@@ -1,0 +1,15 @@
+digraph usecase { rankdir=LR; bgcolor="white"; node [fontname="DejaVu Sans", fontsize=11]; edge [fontname="DejaVu Sans", fontsize=9, color="#54657a"];
+  o [label="Customer", shape=box, style="rounded,filled", fillcolor="#FFE680"];
+  v [label="Hub staff", shape=box, style="rounded,filled", fillcolor="#DCCBF3"];
+  d [label="Driver", shape=box, style="rounded,filled", fillcolor="#E2F813"];
+  adm [label="Admin", shape=box, style="rounded,filled", fillcolor="#FFD0A8"];
+  node [shape=ellipse, style=filled, fillcolor="white", color="#D40511"];
+  a1 [label="Track by waybill"]; a2 [label="Quote and ship"]; a3 [label="Book pickup"]; a4 [label="Claims, invoices"];
+  node [color="#4D148C"];
+  b1 [label="Scan station"]; b2 [label="Manifests"]; b3 [label="Plan routes"]; b4 [label="Exceptions, COD"];
+  node [color="#111619"];
+  c1 [label="Deliver with code"]; c2 [label="Fail with reason"]; c3 [label="Hand over cash"];
+  node [color="#FF6200"];
+  e1 [label="Reports, rates, people"];
+  o -> a1; o -> a2; o -> a3; o -> a4; v -> b1; v -> b2; v -> b3; v -> b4; d -> c1; d -> c2; d -> c3; adm -> e1;
+}
