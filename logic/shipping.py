@@ -176,7 +176,8 @@ class ShippingMixin(BaseMixin):
         masked = parts[0] + (" " + parts[-1][0] + "." if len(parts) > 1 else "")
         return {"waybill": s["waybill"], "status": s["status"], "service": sv["name"] if sv else "", "from_city": s["sender_city"], "to_city": s["recipient_city"], "eta": s["eta"],
                 "late": s["late"], "pieces": s["pieces"], "kg": s["chargeable_kg"], "recipient": masked, "delivered_at": s["delivered_at"], "signed_by": s["signed_by"],
-                "cod": s["cod_amount"], "attempts": s["attempts"], "events": events, "progress": self.progress(s), "hold_reason": s["hold_reason"]}
+                "cod": s["cod_amount"], "attempts": s["attempts"], "events": events, "progress": self.progress(s), "hold_reason": s["hold_reason"],
+                "pod_note": s["pod_note"], "reschedule_for": s["reschedule_for"]}
 
     def shipment_detail(self, uid: int, sid: int) -> dict[str, Any]:
         s = self.shipment(sid)

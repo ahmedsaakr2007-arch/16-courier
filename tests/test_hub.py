@@ -306,6 +306,30 @@ class HubTest(unittest.TestCase):
             self.assertGreater(self.db.value(f"SELECT COUNT(*) FROM {t}"), 0, t)
         self.assertEqual(self.db.value("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"), 30)
 
+    def test_t21_reschedule_and_proof_note(self):
+        drv, rid, r = self._out()
+        # only a failed or held parcel can be rescheduled
+        self.bad("T12", self.hub.reschedule, drv, r["id"], core.today().isoformat(), "")
+        self.hub.fail_delivery(drv, r["id"], "Recipient not available")
+        self.bad("T12", self.hub.reschedule, drv, r["id"], "2000-01-01", "")
+        day = (core.today() + timedelta(days=3)).isoformat()
+        res = self.hub.reschedule(drv, r["id"], day, "Called, will be in")
+        self.assertEqual(res["day"], day)
+        s = self.hub.shipment(r["id"])
+        self.assertEqual(s["reschedule_for"], day)
+        self.assertEqual(s["eta"], day)
+        self.assertEqual(s["status"], "failed_attempt")
+        ev = self.db.row("SELECT * FROM tracking_events WHERE shipment_id = ? ORDER BY id DESC LIMIT 1", [r["id"]])
+        self.assertEqual(ev["title"], "Delivery rescheduled")
+        # it goes out again and the proof of delivery carries a note
+        self.hub.step(r["id"], "out_for_delivery", "", self.cai, drv)
+        self.db.run("INSERT INTO route_stops (route_id, seq, kind, shipment_id) VALUES (?, 97, 'delivery', ?)", [rid, r["id"]])
+        self.hub.deliver(drv, r["id"], self.hub.shipment(r["id"])["otp"], "", 0, "Left with the doorman")
+        s = self.hub.shipment(r["id"])
+        self.assertEqual(s["status"], "delivered")
+        self.assertEqual(s["pod_note"], "Left with the doorman")
+        self.assertEqual(s["signed_by"], s["recipient_name"])
+
 
 if __name__ == "__main__":
     unittest.main()

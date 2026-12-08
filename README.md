@@ -36,3 +36,30 @@ from the Icons folder, and in Advanced -> Hidden Imports add `webview`,
 `webview.platforms.winforms`, `webview.platforms.edgechromium`, `clr` and
 `clr_loader`. PyInstaller's bundled hooks then copy the WebView2 and .NET files
 by themselves.
+
+---
+
+## Tracking states the customer sees
+
+The customer never sees the eleven internal scan states. The tracking page shows
+five: Received, In transit, Out for delivery, Delivered and Failed attempt.
+Returned to sender and Cancelled keep their own labels, because a parcel on its
+way back is not a failed attempt and a cancelled one was never received.
+The scan-by-scan detail stays in the tracking history under the banner.
+
+A failed delivery can be booked for another day from the customer's shipment
+page with **Reschedule delivery**: pick a day and add a note, and the tracking
+page then says when the parcel goes out again. The proof of delivery carries a
+note next to the receiver name, and the tracking page shows it as Delivery note.
+
+## Screens
+
+| Screen | What it shows |
+|---|---|
+| `screenshots/shipment-list.png` | the customer's shipment list |
+| `screenshots/tracking-result.png` | a public tracking result: the five-state banner, the progress bar, the facts with the receiver, the signature and the delivery note, and the start of the tracking history |
+
+Both are 1280x800 light-mode window shots. The event history is the timeline on
+that same tracking page, below the fold in a 1280x800 window, so the tracking
+shot shows the page down to it rather than repeating the same page in a second
+image.

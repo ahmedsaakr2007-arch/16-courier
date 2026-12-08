@@ -68,6 +68,8 @@
   PW.state = function (s) { return h('span', {class: 'st st-' + s}, PW.T(String(s).replace(/_/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); }))); };
   PW.pct = function (v) { return v === null || v === undefined ? '-' : PW.n(v, 1) + '%'; };
   PW.STATUS = {created: 'Created', picked_up: 'Picked up', at_origin_hub: 'At origin hub', in_transit: 'In transit', at_dest_hub: 'At destination hub', out_for_delivery: 'Out for delivery', delivered: 'Delivered', failed_attempt: 'Delivery attempt failed', returned: 'Returned to sender', on_hold: 'On hold', cancelled: 'Cancelled'};
+  PW.CUST = {created: 'Received', picked_up: 'Received', at_origin_hub: 'Received', in_transit: 'In transit', at_dest_hub: 'In transit', out_for_delivery: 'Out for delivery',
+    delivered: 'Delivered', failed_attempt: 'Failed attempt', on_hold: 'In transit', returned: 'Returned to sender', cancelled: 'Cancelled'};
   PW.SC = {created: '#8A6D00', picked_up: '#4D148C', at_origin_hub: '#4D148C', in_transit: '#4D148C', at_dest_hub: '#4D148C', out_for_delivery: '#D40511', delivered: '#1E6B22', failed_attempt: '#DC291E', returned: '#B3122F', on_hold: '#DC291E', cancelled: '#5A5A5A'};
   PW.sc = function (s) { return PW.SC[s] || '#4D148C'; };
   PW.code = function (c) { return h('span', {class: 'code'}, c); };
@@ -78,19 +80,29 @@
     var late = t.late ? h('span', {class: 'pill late'}, PW.T('Running late')) : null;
     var head = h('div', {class: 'trk-head'},
       h('div', null, h('small', {class: 'muted'}, PW.T('Waybill')), h('h2', {class: 'trk-no'}, t.waybill)),
-      h('div', {class: 'trk-st', style: {'--sc': PW.sc(t.status)}}, PW.T(PW.STATUS[t.status] || t.status)),
+      h('div', {class: 'trk-st', style: {'--sc': PW.sc(t.status)}}, PW.T(PW.CUST[t.status] || PW.STATUS[t.status] || t.status)),
       late);
     var bar = h('div', {class: 'prog'}, t.progress.map(function (p, i) {
       return h('div', {class: 'pg' + (p.done ? ' on' : '') + (i === done - 1 ? ' now' : '')}, h('i', null, p.done ? K.icon('check', 14) : String(i + 1)), h('span', null, PW.T(p.title)));
     }));
     var facts = h('div', {class: 'facts'},
       [[PW.T('Service'), t.service], [PW.T('From'), t.from_city], [PW.T('To'), t.to_city], [PW.T('Estimated delivery'), PW.day(t.eta)], [PW.T('Pieces'), t.pieces + ' / ' + PW.n(t.kg, 1) + ' kg'], [PW.T('Recipient'), t.recipient],
-        t.delivered_at ? [PW.T('Delivered'), PW.stamp(t.delivered_at)] : null, t.signed_by ? [PW.T('Signed by'), t.signed_by] : null, t.cod ? [PW.T('Cash on delivery'), PW.$(t.cod)] : null, t.attempts ? [PW.T('Attempts'), String(t.attempts)] : null]
+        t.delivered_at ? [PW.T('Delivered'), PW.stamp(t.delivered_at)] : null, t.signed_by ? [PW.T('Signed by'), t.signed_by] : null, t.pod_note ? [PW.T('Delivery note'), t.pod_note] : null, t.reschedule_for ? [PW.T('Going out again'), PW.day(t.reschedule_for)] : null, t.cod ? [PW.T('Cash on delivery'), PW.$(t.cod)] : null, t.attempts ? [PW.T('Attempts'), String(t.attempts)] : null]
         .filter(Boolean).map(function (f) { return h('div', {class: 'fact'}, h('small', null, f[0]), h('b', null, f[1])); }));
     var tl = h('div', {class: 'timeline'}, t.events.slice().reverse().map(function (e) {
       return h('div', {class: 'ev'}, h('i', {style: {background: PW.sc(e.status)}}), h('div', null, h('b', null, PW.T(e.title)), h('small', {class: 'muted'}, ' ' + PW.stamp(e.at) + (e.place ? ' - ' + e.place : '')), e.detail ? h('div', {class: 'muted'}, e.detail) : null));
     }));
     return h('div', {class: 'trk'}, h('div', {class: 'card'}, head, bar, t.hold_reason ? h('div', {class: 'alert warn'}, K.icon('alert', 18), t.hold_reason) : null), h('div', {class: 'card'}, facts), h('div', {class: 'card'}, h('h3', null, PW.T('Tracking history')), tl));
+  };
+
+  /* a failed delivery can be booked for another day, from the customer's shipment page */
+  PW.rescheduleForm = function (s, then) {
+    var day = K.input({type: 'date', value: String(s.reschedule_for || s.eta || '').slice(0, 10)}), note = K.input({placeholder: PW.T('Note for the courier')});
+    var m = K.modal(PW.T('Reschedule delivery') + ' ' + s.waybill, h('div', {class: 'stack'}, K.field(PW.T('New delivery day'), day), K.field(PW.T('Note'), note)), [
+      h('button', {class: 'btn ghost', type: 'button', onclick: function () { m.close(); }}, PW.T('Cancel')),
+      h('button', {class: 'btn primary', type: 'button', onclick: function () {
+        K.api('shipment/reschedule', {id: s.id, day: day.value, note: note.value}).then(function () { m.close(); K.toast(PW.T('Delivery rescheduled')); if (then) then(); }).catch(K.fail);
+      }}, PW.T('Reschedule'))]);
   };
 
   /* ------------------------------------------------ gate: public tracking, no login */

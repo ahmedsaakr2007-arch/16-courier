@@ -63,7 +63,7 @@ class DeliveryMixin(OpsMixin):
         self.log(uid, "Pickup collected", f"#{p['id']}", f"{picked} parcels")
         return {"picked": picked}
 
-    def deliver(self, uid: int, sid: int, otp: str = "", receiver: str = "", cod: float = 0.0) -> dict[str, Any]:
+    def deliver(self, uid: int, sid: int, otp: str = "", receiver: str = "", cod: float = 0.0, note: str = "") -> dict[str, Any]:
         """T13 proof of delivery and T14 cash."""
         s = self.shipment(sid)
         stop = self.db.row("SELECT st.*, r.driver_id, r.status AS rs FROM route_stops st JOIN routes r ON r.id = st.route_id WHERE st.shipment_id = ? AND st.status = 'pending' ORDER BY st.id DESC", [sid])
@@ -80,14 +80,28 @@ class DeliveryMixin(OpsMixin):
         n = s["attempts"] + 1
         at = core.stamp()
         self.db.insert("delivery_attempts", {"shipment_id": sid, "driver_id": stop["driver_id"], "at": at, "number": n, "outcome": "delivered", "receiver": who, "otp_used": 1 if otp_ok else 0, "cod_collected": cod if s["cod_amount"] > 0 else 0})
-        self.db.update("shipments", sid, {"attempts": n, "delivered_at": at, "signed_by": who})
-        self.event(sid, "delivered", f"Signed by {who}", s["dest_branch_id"], stop["driver_id"])
+        note = (note or "").strip()[:140]
+        self.db.update("shipments", sid, {"attempts": n, "delivered_at": at, "signed_by": who, "pod_note": note})
+        self.event(sid, "delivered", f"Signed by {who}" + (f" - {note}" if note else ""), s["dest_branch_id"], stop["driver_id"])
         if s["cod_amount"] > 0:
             self.db.insert("cod_collections", {"shipment_id": sid, "driver_id": stop["driver_id"], "amount": s["cod_amount"], "collected_at": at})
         self.db.update("route_stops", stop["id"], {"status": "done", "done_at": at})
         self.notify(s["customer_id"], "Delivered", f"{s['waybill']} was delivered to {who}", f"c/shipment/{sid}")
         self.log(uid, "Delivered", s["waybill"], who)
         return {"waybill": s["waybill"], "cod": s["cod_amount"]}
+
+    def reschedule(self, uid: int, sid: int, day: str, note: str = "") -> dict[str, Any]:
+        """T21: a failed delivery is booked for another day."""
+        s = self.shipment(sid)
+        self.need(s["status"] in ("failed_attempt", "on_hold"), "Only a failed or held parcel can be rescheduled.", "T12")
+        day = (day or "").strip()[:10]
+        self.need(len(day) == 10 and day >= core.stamp()[:10], "Pick a day from today onwards.", "T12")
+        note = (note or "").strip()[:140]
+        self.db.update("shipments", sid, {"reschedule_for": day, "eta": day})
+        self.event(sid, s["status"], f"Rescheduled for {day}" + (f" - {note}" if note else ""), s["dest_branch_id"], uid, title="Delivery rescheduled", move=False)
+        self.notify(s["customer_id"], "Delivery rescheduled", f"{s['waybill']} goes out again on {day}", f"c/shipment/{sid}")
+        self.log(uid, "Rescheduled", s["waybill"], day)
+        return {"waybill": s["waybill"], "day": day}
 
     def fail_delivery(self, uid: int, sid: int, reason: str, note: str = "") -> dict[str, Any]:
         """T12."""

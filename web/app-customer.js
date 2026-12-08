@@ -43,6 +43,7 @@
       var acts = [];
       if (s.status === 'created') acts.push(K.btn(T('Cancel shipment'), 'ghost', function () { K.confirm(T('Cancel shipment'), T('The shipment will be cancelled and refunded.'), T('Cancel shipment'), function () { PW.act(PW.post('shipment/cancel', {id: s.id}), T('Shipment cancelled')); }, true); }, 'x'));
       if (['created', 'picked_up', 'at_origin_hub', 'in_transit', 'at_dest_hub', 'on_hold'].indexOf(s.status) >= 0) acts.push(K.btn(T('Change delivery address'), 'ghost', function () { changeAddr(s); }, 'pin'));
+      if (['failed_attempt', 'on_hold'].indexOf(s.status) >= 0) acts.push(K.btn(T('Reschedule delivery'), 'ghost', function () { PW.rescheduleForm(s, function () { K.refresh(); }); }, 'calendar'));
       if (!d.claim && ['delivered', 'returned', 'in_transit', 'at_dest_hub', 'failed_attempt'].indexOf(s.status) >= 0) acts.push(K.btn(T('Open a claim'), 'ghost', function () { claimForm(s); }, 'shield'));
       if (staff && s.status === 'on_hold') acts.push(K.btn(T('Release hold'), 'primary', function () { PW.act(PW.post('hub/release', {id: s.id, note: 'Released from console'}), T('Released')); }));
       if (staff && ['failed_attempt', 'on_hold', 'at_dest_hub'].indexOf(s.status) >= 0) acts.push(K.btn(T('Return to sender'), 'ghost', function () { K.confirm(T('Return to sender'), T('A return shipment is created for the sender.'), T('Return to sender'), function () { PW.act(PW.post('hub/return', {id: s.id, note: 'Return requested'}), T('Return created')); }, true); }));
