@@ -133,6 +133,8 @@ CREATE TABLE shipments (
     paid INTEGER NOT NULL DEFAULT 0,
     invoice_id INTEGER,
     signed_by TEXT NOT NULL DEFAULT '',
+    pod_note TEXT NOT NULL DEFAULT '',
+    reschedule_for TEXT NOT NULL DEFAULT '',
     late INTEGER NOT NULL DEFAULT 0,
     last_scan TEXT NOT NULL DEFAULT ''
 );

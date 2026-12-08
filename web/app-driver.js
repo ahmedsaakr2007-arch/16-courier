@@ -19,10 +19,11 @@
   }
   function deliver(s) {
     var otp = K.input({placeholder: '0000', maxlength: 4, inputmode: 'numeric'}), rec = K.input({placeholder: T('Receiver name (if no code)')}), cod = K.input({type: 'number', step: 'any', value: s.cod_amount || 0});
-    var fields = [{key: 'otp', label: 'Delivery code from the recipient', el: otp}, {key: 'receiver', label: 'Receiver name', el: rec}];
+    var note = K.input({placeholder: T('Left with the doorman, second bell, ...')});
+    var fields = [{key: 'otp', label: 'Delivery code from the recipient', el: otp}, {key: 'receiver', label: 'Receiver name', el: rec}, {key: 'note', label: 'Note on the proof of delivery', el: note}];
     if (s.cod_amount) fields.push({key: 'cod', label: 'Cash collected', el: cod, hint: 'Must match the COD amount exactly.'});
     PW.form('Deliver' + ' ' + s.waybill, fields, 'Confirm delivery', function (v, mm) {
-      PW.post('driver/deliver', {id: s.shipment_id, otp: v.otp, receiver: v.receiver, cod: v.cod || 0}).then(function () { mm.close(); PW.done(T('Delivered')); }).catch(K.fail);
+      PW.post('driver/deliver', {id: s.shipment_id, otp: v.otp, receiver: v.receiver, cod: v.cod || 0, note: v.note || ''}).then(function () { mm.close(); PW.done(T('Delivered')); }).catch(K.fail);
     });
   }
   function fail(s) {
