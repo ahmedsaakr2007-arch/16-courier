@@ -31,8 +31,8 @@ time. Closing the window stops the server.
 | `python app.py --check` | build everything and exit |
 
 Building the .exe with auto-py-to-exe: **One File**, **Window Based**, Script
-Location `app.py`, Additional Files `web` -> `web` and `data` -> `data`, the icon
-from the Icons folder, and in Advanced -> Hidden Imports add `webview`,
+Location `app.py`, Additional Files `web` -> `web` and `data` -> `data`, an icon of your own
+(this repository does not ship one), and in Advanced -> Hidden Imports add `webview`,
 `webview.platforms.winforms`, `webview.platforms.edgechromium`, `clr` and
 `clr_loader`. PyInstaller's bundled hooks then copy the WebView2 and .NET files
 by themselves.
@@ -63,3 +63,16 @@ Both are 1280x800 light-mode window shots. The event history is the timeline on
 that same tracking page, below the fold in a 1280x800 window, so the tracking
 shot shows the page down to it rather than repeating the same page in a second
 image.
+
+## Diagrams
+
+The four design diagrams for the project, drawn before the build, are in `docs/`:
+
+![Use case diagram](docs/01-use-case-diagram.png)
+![Activity diagram](docs/02-activity-diagram.png)
+![Sequence diagram](docs/03-sequence-diagram.png)
+![Data flow diagram](docs/04-data-flow-diagram.png)
+
+## Licence
+
+MIT, in [LICENSE](LICENSE).
