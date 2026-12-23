@@ -111,6 +111,10 @@
   PW.gate = function (root) {
     K.clear(root); document.body.className = '';
     function pick(mode) {
+      if (["h", "d"].indexOf(mode) >= 0 && sessionStorage.getItem('pw_auth') !== '1') {
+        return PW.signin(root, function () { sessionStorage.setItem('pw_auth', '1'); pick(mode); });
+      }
+
       PW.get('who').then(function (w) {
         var u = mode === 'c' ? w.customers[0] : mode === 'h' ? w.hub[0] : w.drivers[0];
         localStorage.setItem('pw_u', u.id); localStorage.setItem('pw_mode', mode); PW.go(HOME[mode]);
@@ -136,6 +140,28 @@
           h('button', {class: 'face f2', type: 'button', onclick: function () { pick('h'); }}, K.icon('scan', 30), h('h2', null, 'I run the hub'), h('p', null, 'Scan station, manifests, route planning, exceptions, cash on delivery, network and reports.'), h('span', {class: 'go'}, PW.T('Open hub console'), K.icon('swap', 16))),
           h('button', {class: 'face f3', type: 'button', onclick: function () { pick('d'); }}, K.icon('truck', 30), h('h2', null, 'I drive a route'), h('p', null, 'Today stops in order, delivery code check, failed attempts, cash on hand and weekly stats.'), h('span', {class: 'go'}, PW.T('Open driver app'), K.icon('swap', 16)))))));
     if (window.I18N) I18N.apply();
+  };
+
+  /* ------------------------------------------------------- demo sign-in */
+  PW.signin = function (root, onOk) {
+    var T = (PW.T || function (x) { return x; }), user = 'demo', pass = '', msg = h('div', {class: 'res', hidden: true});
+    function submit() {
+      K.api('signin', {user: user, pass: pass}).then(function () { onOk(); }).catch(function (e) {
+        msg.hidden = false; msg.textContent = (e && e.message) || 'Wrong username or password.';
+      });
+    }
+    var userIn = h('input', {class: 'input', value: user, 'aria-label': 'Username', oninput: function (e) { user = e.target.value; }});
+    var passIn = h('input', {class: 'input', type: 'password', 'aria-label': 'Password', oninput: function (e) { pass = e.target.value; }, onkeydown: function (e) { if (e.key === 'Enter') submit(); }});
+    K.clear(root);
+    root.appendChild(h('div', {class: 'gate'}, h('div', {class: 'gate-in', style: {maxWidth: '420px'}},
+      h('div', {class: 'brand'}, h('span', {class: 'logo'}, K.icon('box', 20)), 'ParcelWay'),
+      h('h1', {style: {fontSize: '28px'}}, T('Sign in')),
+      h('div', {class: 'stack'}, K.field(T('Username'), userIn), K.field(T('Password'), passIn),
+        h('button', {class: 'btn primary', type: 'button', onclick: submit}, T('Sign in')), msg),
+      h('p', {style: {margin: '14px 0 0', fontSize: '13px', color: 'var(--muted)'}}, 'Demo account: demo \u00b7 demo1234'),
+      h('div', {class: 'row', style: {marginTop: '14px'}}, h('a', {class: 'btn ghost', href: '#/gate'}, T('Back'))))));
+    if (window.I18N) I18N.apply();
+    passIn.focus();
   };
 
   /* ------------------------------------------------ shell */
