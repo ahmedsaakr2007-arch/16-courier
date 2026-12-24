@@ -139,7 +139,8 @@
           h('button', {class: 'face f1', type: 'button', onclick: function () { pick('c'); }}, K.icon('box', 30), h('h2', null, 'I ship parcels'), h('p', null, 'New shipment with a live quote, pickups, address book, invoices, claims and messages.'), h('span', {class: 'go'}, PW.T('Open my account'), K.icon('swap', 16))),
           h('button', {class: 'face f2', type: 'button', onclick: function () { pick('h'); }}, K.icon('scan', 30), h('h2', null, 'I run the hub'), h('p', null, 'Scan station, manifests, route planning, exceptions, cash on delivery, network and reports.'), h('span', {class: 'go'}, PW.T('Open hub console'), K.icon('swap', 16))),
           h('button', {class: 'face f3', type: 'button', onclick: function () { pick('d'); }}, K.icon('truck', 30), h('h2', null, 'I drive a route'), h('p', null, 'Today stops in order, delivery code check, failed attempts, cash on hand and weekly stats.'), h('span', {class: 'go'}, PW.T('Open driver app'), K.icon('swap', 16)))))));
-    if (window.I18N) I18N.apply();
+        root.querySelector('.gate-in').appendChild(h('p', {class: 'demo-line', style: {margin: '14px 0 0', fontSize: '13px', color: 'var(--muted)'}}, 'Demo account: demo \u00b7 demo1234'));
+if (window.I18N) I18N.apply();
   };
 
   /* ------------------------------------------------------- demo sign-in */
