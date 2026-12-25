@@ -50,6 +50,8 @@ class ParcelWayHub(BillingMixin):
         where = "AND origin_branch_id = ?" if b else ""
         arg = [b] if b else []
         return {"to_receive": self.db.rows(f"SELECT id, waybill, recipient_city, chargeable_kg, status FROM shipments WHERE status = 'created' {where} ORDER BY id LIMIT 30", arg),
+                "to_receive_total": int(self.db.value(f"SELECT COUNT(*) FROM shipments WHERE status = 'created' {where}", arg, 0)),
                 "ready": self.db.rows(f"SELECT id, waybill, recipient_city, chargeable_kg FROM shipments WHERE status = 'at_origin_hub' AND origin_branch_id != dest_branch_id {where} ORDER BY id LIMIT 30", arg),
+                "ready_total": int(self.db.value(f"SELECT COUNT(*) FROM shipments WHERE status = 'at_origin_hub' AND origin_branch_id != dest_branch_id {where}", arg, 0)),
                 "pickups": [p for p in self.my_pickups(uid) if p["status"] in ("requested", "assigned") and p["on_date"] >= core.today().isoformat()][:12],
                 "branch": self.branch(b) if b else None}

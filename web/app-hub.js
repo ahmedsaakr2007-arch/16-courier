@@ -49,8 +49,8 @@
     m.appendChild(PW.title(T('Today at the hub'), T('What to receive, what is ready to dispatch and which pickups are due.')));
     PW.get('hub/today').then(function (d) {
       m.appendChild(h('div', {class: 'grid cols-3'},
-        K.card(T('To receive') + ' (' + d.to_receive.length + ')', d.to_receive.length ? h('div', {class: 'list'}, d.to_receive.map(function (s) { return h('div', {class: 'item'}, rt(s), h('div', {class: 'grow'}, h('small', null, s.recipient_city + ' - ' + PW.n(s.chargeable_kg, 1) + ' kg')), PW.badgeSt(s.status)); })) : PW.empty('check', T('Nothing waiting'))),
-        K.card(T('Ready to dispatch') + ' (' + d.ready.length + ')', d.ready.length ? h('div', {class: 'list'}, d.ready.map(function (s) { return h('div', {class: 'item'}, rt(s), h('div', {class: 'grow'}, h('small', null, s.recipient_city + ' - ' + PW.n(s.chargeable_kg, 1) + ' kg'))); })) : PW.empty('check', T('Nothing ready'))),
+        K.card(T('To receive') + ' (' + d.to_receive_total + ')', d.to_receive.length ? h('div', {class: 'list'}, d.to_receive.map(function (s) { return h('div', {class: 'item'}, rt(s), h('div', {class: 'grow'}, h('small', null, s.recipient_city + ' - ' + PW.n(s.chargeable_kg, 1) + ' kg')), PW.badgeSt(s.status)); })) : PW.empty('check', T('Nothing waiting'))),
+        K.card(T('Ready to dispatch') + ' (' + d.ready_total + ')', d.ready.length ? h('div', {class: 'list'}, d.ready.map(function (s) { return h('div', {class: 'item'}, rt(s), h('div', {class: 'grow'}, h('small', null, s.recipient_city + ' - ' + PW.n(s.chargeable_kg, 1) + ' kg'))); })) : PW.empty('check', T('Nothing ready'))),
         K.card(T('Pickups') + ' (' + d.pickups.length + ')', d.pickups.length ? h('div', {class: 'list'}, d.pickups.map(function (p) { return h('div', {class: 'item'}, h('div', {class: 'grow'}, h('b', null, p.customer), h('small', null, PW.day(p.on_date) + ' ' + p.slot + ' - ' + p.street + ', ' + p.city)), PW.state(p.status)); })) : PW.empty('truck', T('No pickups due')))));
       PW.after();
     }).catch(K.fail);
