@@ -1,6 +1,17 @@
 /* ParcelWay web app, last part: the router for the gate and the three faces. */
 (function () {
   'use strict';
+  function foot(mount) {
+    var f = document.createElement('footer');
+    f.className = 'appfoot no-print';
+    var a = document.createElement('a');
+    a.href = '/';
+    a.textContent = 'ParcelWay';
+    f.appendChild(a);
+    f.appendChild(document.createTextNode(' \u00B7 ' + new Date().getFullYear()));
+    mount.appendChild(f);
+  }
+
   var PW = window.PW, shellMode = '', timer = 0;
   function root() { return document.getElementById('root'); }
   function parts() { return (location.hash || '').replace(/^#\/?/, '').split('/'); }
@@ -17,7 +28,7 @@
     var table = PW[mode.toUpperCase()], dflt = {c: 'home', h: 'dashboard', d: 'route'}[mode], name = p[1] || dflt;
     var fn = table[name] || table[dflt];
     if (p[2] && PW.sub && PW.sub[mode + '/' + name]) fn = PW.sub[mode + '/' + name];
-    PW.lookups().then(function () { try { fn(mount); } catch (e) { K.fail(e); } if (window.I18N) I18N.apply(); }).catch(K.fail);
+    PW.lookups().then(function () { try { fn(mount); } catch (e) { K.fail(e); } foot(mount); if (window.I18N) I18N.apply(); }).catch(K.fail);
     var cur = table[name] ? name : dflt;
     PW.mark(cur);
     window.scrollTo(0, 0);
