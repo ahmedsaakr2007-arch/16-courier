@@ -45,7 +45,7 @@
   var brandName = null;
   function brand() {
     function paint(name) {
-      K.$$('.brand, .brandrow').forEach(function (el) {
+      K.$$('.brand, .brandrow, .obar b, .appfoot a').forEach(function (el) {
         var n = el.lastChild;
         if (n && n.nodeType === 3) n.nodeValue = ' ' + name;
       });
