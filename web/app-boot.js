@@ -39,8 +39,25 @@
     window.scrollTo(0, 0);
     if (window.I18N) I18N.apply();
   }
-  window.addEventListener('hashchange', route);
+  window.addEventListener('hashchange', function () { route(); brand(); });
   K.refresh = route;
-  function start() { route(); if (window.I18N) I18N.apply(); }
+  /* The shell shows the company's own name, from its settings, not a literal in the markup. */
+  var brandName = null;
+  function brand() {
+    function paint(name) {
+      K.$$('.brand, .brandrow').forEach(function (el) {
+        var n = el.lastChild;
+        if (n && n.nodeType === 3) n.nodeValue = ' ' + name;
+      });
+    }
+    if (brandName) { paint(brandName); return; }
+    PW.lookups().then(function (l) {
+      var name = l && l.settings && l.settings.company;
+      if (!name) return;
+      brandName = name;
+      paint(brandName);
+    }).catch(function () {});
+  }
+  function start() { route(); brand(); if (window.I18N) I18N.apply(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
