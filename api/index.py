@@ -13,6 +13,7 @@ import hmac
 import json
 import os
 import secrets
+import sqlite3
 import shutil
 import sys
 import threading
@@ -307,6 +308,14 @@ def application(environ, start_response):
         except Exception as exc:  # a broken instance must answer, not hang
             return _json_out(start_response, "500 Internal Server Error", {"error": str(exc)})
         handler = routes.get(path)
+        if handler is None and path == "/api/__pack":
+            def handler(q, b):  # noqa: ANN001 - diagnostic: which data pack this instance used
+                try:
+                    with sqlite3.connect(_template_db()) as con:
+                        row = con.execute("SELECT value FROM settings WHERE key = 'demo_pack'").fetchone()
+                except Exception as exc:  # noqa: BLE001
+                    return {"pack": None, "error": str(exc)}
+                return {"pack": row[0] if row else None}
         if handler is None:
             return _json_out(start_response, "404 Not Found", {"error": "Unknown action"})
         query = {k: v[0] for k, v in (environ.get("demo.params") or {}).items()}
