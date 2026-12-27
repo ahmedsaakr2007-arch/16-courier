@@ -1,24 +1,35 @@
-/* ParcelWay web app, part 3: the hub operations console (FedEx purple and orange) and the admin pages. */
+/* ParcelWay web app, part 3: the hub operations console and the admin pages.
+   Charts are one hue in lightness steps; red is kept for failure and exception only, never for "late". */
 (function () {
   'use strict';
   var h = K.h, PW = window.PW, T = PW.T, H = PW.H;
-  var PAL = ['#4D148C', '#FF6200', '#1E6B22', '#DC291E', '#0B6E99', '#8A6D00', '#7A3FC4', '#5A5A5A'];
+  var PAL = ['#191919', '#4A4A4A', '#6E6E6E', '#8F8F8F', '#ADADAD', '#C4C4C4', '#D8D8D8', '#E6E6E6'];
+  /* A state is not a failure. Red is reserved for failed attempts, exceptions, holds and returns. */
+  function flowColor(label) {
+    var k = String(label || '').toLowerCase();
+    if (/fail|exception|hold|return|cancel/.test(k)) return '#D40511';
+    if (/deliver/.test(k)) return '#191919';
+    if (/out for/.test(k)) return '#4A4A4A';
+    if (/transit|dest/.test(k)) return '#6E6E6E';
+    if (/origin|picked/.test(k)) return '#8F8F8F';
+    return '#ADADAD';
+  }
   function lanes(rows) {
     var max = Math.max.apply(null, rows.map(function (r) { return r.n; }).concat([1]));
-    return h('div', null, rows.map(function (r) { return h('div', {class: 'lane'}, h('div', null, h('small', null, r.a + ' > ' + r.b), h('div', {class: 'meter'}, h('i', {style: {width: (100 * r.n / max) + '%', background: '#FF6200'}}))), h('b', {style: {textAlign: 'end'}}, r.n)); }));
+    return h('div', null, rows.map(function (r) { return h('div', {class: 'lane'}, h('div', null, h('small', null, r.a + ' > ' + r.b), h('div', {class: 'meter'}, h('i', {style: {width: (100 * r.n / max) + '%', background: '#191919'}}))), h('b', {style: {textAlign: 'end'}}, r.n)); }));
   }
   function rt(s) { return h('a', {href: '#/h/shipment/' + s.id}, PW.code(s.waybill)); }
 
   H.dashboard = function (m) {
     PW.get('hub/dashboard').then(function (d) {
       var k = d.kpi;
-      m.appendChild(h('div', {class: 'hero'}, h('span', {class: 'big'}, K.icon('scan', 150)), h('h2', null, T('Network control')), h('p', null, k.active + ' ' + T('active shipments') + ' - ' + k.out + ' ' + T('out for delivery') + ' - ' + k.exceptions + ' ' + T('open exceptions')),
+      m.appendChild(h('div', {class: 'hero'}, h('span', {class: 'big'}, K.icon('scan', 150)), h('h1', null, T('Network control')), h('p', null, k.active + ' ' + T('active shipments') + ' - ' + k.out + ' ' + T('out for delivery') + ' - ' + k.exceptions + ' ' + T('open exceptions')),
         h('div', {class: 'row'}, K.btn(T('Scan station'), 'primary', function () { PW.go('h/scan'); }, 'scan'), K.btn(T('Exceptions'), 'ghost', function () { PW.go('h/exceptions'); }, 'alert'))));
       m.appendChild(h('div', {class: 'kpis', style: {marginTop: '16px'}},
-        PW.kpi(T('Created today'), k.today_created, '', '#4D148C'), PW.kpi(T('Delivered today'), k.delivered_today, '', '#1E6B22'), PW.kpi(T('On-time rate'), PW.pct(k.on_time_pct), '', '#FF6200'),
-        PW.kpi(T('Running late'), k.late, '', '#DC291E'), PW.kpi(T('Open exceptions'), k.exceptions, '', '#DC291E'), PW.kpi(T('COD held'), PW.$(k.cod_held), '', '#0B6E99'), PW.kpi(T('Open claims'), k.open_claims, '', '#8A6D00'), PW.kpi(T('Pickups today'), k.pickups_today, '', '#7A3FC4')));
-      m.appendChild(h('div', {class: 'grid cols-2'}, K.card(T('Shipments created, last 14 days'), K.line(d.trend, {color: '#4D148C'})),
-        K.card(T('Shipments by status'), PW.barRows(d.flow.map(function (x) { return {label: T(PW.STATUS[x.label.replace(' ', '_')] || x.label), value: x.value, color: PW.sc(x.label.replace(' ', '_'))}; })))));
+        PW.kpi(T('Created today'), k.today_created, ''), PW.kpi(T('Delivered today'), k.delivered_today, ''), PW.kpi(T('On-time rate'), PW.pct(k.on_time_pct), ''),
+        PW.kpi(T('Running late'), k.late, '', 'late'), PW.kpi(T('Open exceptions'), k.exceptions, '', 'bad'), PW.kpi(T('COD held'), PW.$(k.cod_held), ''), PW.kpi(T('Open claims'), k.open_claims, ''), PW.kpi(T('Pickups today'), k.pickups_today, '')));
+      m.appendChild(h('div', {class: 'grid cols-2'}, K.card(T('Shipments created, last 14 days'), K.line(d.trend, {color: '#191919'})),
+        K.card(T('Shipments by status'), PW.barRows(d.flow.map(function (x) { return {label: T(PW.STATUS[x.label.replace(' ', '_')] || x.label), value: x.value, color: flowColor(x.label)}; })))));
       m.appendChild(h('div', {class: 'grid cols-2', style: {marginTop: '16px'}}, K.card(T('Busiest lanes'), lanes(d.lanes)),
         K.card(T('Open manifests'), d.manifests.length ? h('div', {class: 'list'}, d.manifests.map(function (x) { return h('a', {class: 'item', href: '#/h/manifest/' + x.id}, h('div', {class: 'grow'}, h('b', null, x.code), h('small', null, x.from_name + ' > ' + x.to_name + ' - ' + x.items + ' ' + T('parcels') + ' - ' + PW.n(x.kg, 1) + ' kg')), PW.state(x.status)); })) : PW.empty('swap', T('No open manifests')))));
       PW.after();
@@ -108,8 +119,8 @@
       PW.get('routes', {day: day.value}).then(function (rows) {
         K.clear(holder);
         holder.appendChild(rows.length ? h('div', {class: 'grid cols-3'}, rows.map(function (r) {
-          return h('a', {class: 'card rcard', href: '#/h/route/' + r.id, style: {'--rc': r.color || '#4D148C'}}, h('div', {class: 'row between'}, h('b', null, r.driver), PW.state(r.status)), h('small', {class: 'muted'}, r.branch + ' - ' + (r.plate || '') + ' (' + r.vehicle_kind + ')'),
-            h('div', {class: 'meter'}, h('i', {style: {width: (r.stops ? 100 * (r.done + r.failed) / r.stops : 0) + '%', background: '#FF6200'}})), h('small', null, r.done + ' ' + T('delivered') + ' / ' + r.failed + ' ' + T('failed') + ' / ' + r.stops + ' ' + T('stops') + ' - ' + PW.n(r.kg, 1) + ' kg'));
+          return h('a', {class: 'card rcard', href: '#/h/route/' + r.id, style: {'--rc': '#191919'}}, h('div', {class: 'row between'}, h('b', null, r.driver), PW.state(r.status)), h('small', {class: 'muted'}, r.branch + ' - ' + (r.plate || '') + ' (' + r.vehicle_kind + ')'),
+            h('div', {class: 'meter'}, h('i', {style: {width: (r.stops ? 100 * (r.done + r.failed) / r.stops : 0) + '%', background: '#191919'}})), h('small', null, r.done + ' ' + T('delivered') + ' / ' + r.failed + ' ' + T('failed') + ' / ' + r.stops + ' ' + T('stops') + ' - ' + PW.n(r.kg, 1) + ' kg'));
         })) : K.card('', PW.empty('route', T('No routes for this day'))));
         PW.after();
       }).catch(K.fail);
@@ -180,7 +191,7 @@
     m.appendChild(PW.title(T('Cash on delivery'), T('Cash collected by drivers, remittances to verify, and payouts to shippers.')));
     Promise.all([PW.get('cod'), PW.get('cod/payouts')]).then(function (all) {
       var d = all[0], po = all[1];
-      m.appendChild(h('div', {class: 'kpis'}, PW.kpi(T('Held by drivers'), PW.$(d.held_total), d.held.length + ' ' + T('parcels'), '#FF6200'), PW.kpi(T('Remittances to verify'), d.remittances.filter(function (r) { return r.status !== 'verified'; }).length, '', '#4D148C'), PW.kpi(T('Payouts due'), PW.$(po.reduce(function (a, x) { return a + x.net; }, 0)), po.length + ' ' + T('shippers'), '#1E6B22')));
+      m.appendChild(h('div', {class: 'kpis'}, PW.kpi(T('Held by drivers'), PW.$(d.held_total), d.held.length + ' ' + T('parcels')), PW.kpi(T('Remittances to verify'), d.remittances.filter(function (r) { return r.status !== 'verified'; }).length, ''), PW.kpi(T('Payouts due'), PW.$(po.reduce(function (a, x) { return a + x.net; }, 0)), po.length + ' ' + T('shippers'))));
       m.appendChild(h('div', {class: 'grid cols-2'},
         K.card(T('Driver remittances'), K.table({rows: d.remittances, pageSize: 8, empty: T('None'), cols: [{key: 'driver', label: T('Driver')}, {key: 'created', label: T('Date'), render: function (r) { return PW.stamp(r.created); }}, {key: 'total', label: T('Total'), align: 'end', render: function (r) { return PW.$(r.total); }}, {key: 'status', label: T('Status'), render: function (r) { return PW.state(r.status); }},
           {key: 'id', label: '', noSort: true, render: function (r) { return r.status !== 'verified' ? K.btn(T('Verify'), 'primary', function () { PW.act(PW.post('cod/verify', {id: r.id}), T('Verified')); }) : null; }}]})),
@@ -227,7 +238,7 @@
     m.appendChild(PW.title(T('Reports'), T('Service mix, SLA, driver results and top customers.')));
     PW.get('reports').then(function (d) {
       m.appendChild(h('div', {class: 'grid cols-3'}, K.card(T('Shipments by service'), K.donut(d.by_service.map(function (x, i) { return {label: x.label, value: x.value, color: PAL[i % 8]}; }))), K.card(T('Shipments by zone'), PW.barRows(d.by_zone.map(function (x, i) { return {label: x.label, value: x.value, color: PAL[i % 8]}; }))), K.card(T('Failed attempts by reason'), PW.barRows(d.fails.map(function (x) { return {label: T(x.label), value: x.value, color: '#DC291E'}; })))));
-      m.appendChild(h('div', {class: 'grid cols-2', style: {marginTop: '16px'}}, K.card(T('Revenue by month'), PW.barRows(d.revenue.map(function (x) { return {label: x.label, value: x.value, color: '#4D148C'}; }))),
+      m.appendChild(h('div', {class: 'grid cols-2', style: {marginTop: '16px'}}, K.card(T('Revenue by month'), PW.barRows(d.revenue.map(function (x) { return {label: x.label, value: x.value, color: '#191919'}; }))),
         K.card(T('On-time delivery by service'), K.table({rows: d.sla, cols: [{key: 'service', label: T('Service')}, {key: 'delivered', label: T('Delivered'), align: 'end'}, {key: 'on_time', label: T('On time'), align: 'end'}, {key: 'on_time_pct', label: '%', align: 'end', render: function (x) { return PW.pct(x.on_time_pct); }}]}))));
       m.appendChild(h('div', {class: 'grid cols-2', style: {marginTop: '16px'}}, K.card(T('Drivers'), K.table({rows: d.drivers, pageSize: 10, cols: [{key: 'driver', label: T('Driver')}, {key: 'delivered', label: T('Delivered'), align: 'end'}, {key: 'failed', label: T('Failed'), align: 'end'}, {key: 'success_pct', label: T('Success'), align: 'end', render: function (x) { return PW.pct(x.success_pct); }}]})),
         K.card(T('Top customers'), K.table({rows: d.top, pageSize: 10, cols: [{key: 'customer', label: T('Customer'), render: function (x) { return h('div', null, h('b', null, x.customer), h('small', null, x.company || '')); }}, {key: 'shipments', label: T('Shipments'), align: 'end'}, {key: 'revenue', label: T('Revenue'), align: 'end', render: function (x) { return PW.$(x.revenue); }}]}))));
