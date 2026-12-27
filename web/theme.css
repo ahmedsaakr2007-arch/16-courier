@@ -104,7 +104,7 @@ html.dark .trackbox .hint { color: #BDBDB6; } html.dark .trackbox .hint button {
 .osb h6 { margin: 14px 10px 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--side-muted); font-weight: 800; }
 .osb .sp { flex: 1; }
 .osb .sbsearchbox { display: flex; align-items: center; gap: 8px; background: var(--side-soft); border-radius: 10px; padding: 0 10px; margin: 0 2px 8px; min-height: 44px; color: var(--side-muted); }
-.osb .sbsearch { border: 0; background: transparent; color: var(--side-ink); padding: 9px 0; width: 100%; outline: none; font: inherit; } .osb .sbsearch::placeholder { color: var(--side-muted); }
+.osb .sbsearch { border: 0; background: transparent; color: var(--side-ink); padding: 9px 0; min-height: 44px; width: 100%; outline: none; font: inherit; } .osb .sbsearch::placeholder { color: var(--side-muted); }
 .osb .sbtools { display: flex; align-items: center; gap: 6px; padding: 8px 6px 2px; border-top: 1px solid var(--side-soft); } .osb select.lang { flex: 1; min-width: 0; background: var(--side-soft); color: var(--side-ink); border-color: var(--side-soft); }
 .osb .icon-btn { color: var(--side-ink); min-width: 44px; min-height: 44px; } .osb .icon-btn:hover { background: var(--side-soft); }
 .omain { padding: 24px 30px 60px; max-width: 1360px; width: 100%; }
