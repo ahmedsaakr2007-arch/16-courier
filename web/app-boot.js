@@ -17,8 +17,8 @@
     }
   }
 
-  PW.foot = foot;
   var PW = window.PW, shellMode = '', timer = 0;
+  PW.foot = foot;
   function root() { return document.getElementById('root'); }
   function parts() { return (location.hash || '').replace(/^#\/?/, '').split('/'); }
   function route() {
