@@ -8,7 +8,7 @@
   function flowColor(label) {
     var k = String(label || '').toLowerCase();
     if (/fail|exception|hold|return|cancel/.test(k)) return '#D40511';
-    if (/deliver/.test(k)) return '#191919';
+    if (/^delivered/.test(k)) return '#191919';
     if (/out for/.test(k)) return '#4A4A4A';
     if (/transit|dest/.test(k)) return '#6E6E6E';
     if (/origin|picked/.test(k)) return '#8F8F8F';
@@ -27,7 +27,7 @@
         h('div', {class: 'row'}, K.btn(T('Scan station'), 'primary', function () { PW.go('h/scan'); }, 'scan'), K.btn(T('Exceptions'), 'ghost', function () { PW.go('h/exceptions'); }, 'alert'))));
       m.appendChild(h('div', {class: 'kpis', style: {marginTop: '16px'}},
         PW.kpi(T('Created today'), k.today_created, ''), PW.kpi(T('Delivered today'), k.delivered_today, ''), PW.kpi(T('On-time rate'), PW.pct(k.on_time_pct), ''),
-        PW.kpi(T('Running late'), k.late, '', '', 'late'), PW.kpi(T('Open exceptions'), k.exceptions, '', '', 'bad'), PW.kpi(T('COD held'), PW.$(k.cod_held), ''), PW.kpi(T('Open claims'), k.open_claims, ''), PW.kpi(T('Pickups today'), k.pickups_today, '')));
+        PW.kpi(T('Running late'), k.late, '', '', 'late'), PW.kpi(T('Open exceptions'), k.exceptions > 0 ? h('span', {class: 'vbad'}, k.exceptions) : k.exceptions, ''), PW.kpi(T('COD held'), PW.$(k.cod_held), ''), PW.kpi(T('Open claims'), k.open_claims, ''), PW.kpi(T('Pickups today'), k.pickups_today, '')));
       m.appendChild(h('div', {class: 'grid cols-2'}, K.card(T('Shipments created, last 14 days'), K.line(d.trend, {color: '#191919'})),
         K.card(T('Shipments by status'), PW.barRows(d.flow.map(function (x) { return {label: T(PW.STATUS[x.label.replace(' ', '_')] || x.label), value: x.value, color: flowColor(x.label)}; })))));
       m.appendChild(h('div', {class: 'grid cols-2', style: {marginTop: '16px'}}, K.card(T('Busiest lanes'), lanes(d.lanes)),
