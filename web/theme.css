@@ -36,7 +36,8 @@ html.dark body.m-d { --side: #0B0B0B; --side-ink: #F3F3F0; --side-soft: #232323;
 
 body { background: var(--page-bg); font-family: var(--font); color: var(--ink); }
 h1, h2, h3 { font-family: var(--head-font); font-weight: 800; letter-spacing: -.01em; color: var(--ink); }
-.btn { font-weight: 700; } a.btn, a.btn:hover { text-decoration: none; }
+.icon-btn { min-width: 44px; min-height: 44px; }
+.btn { font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; } a.btn, a.btn:hover { text-decoration: none; }
 .logo { width: 36px; height: 36px; border-radius: 6px; background: #191919; color: #FFCC00; display: grid; place-items: center; font-weight: 900; font-size: 19px; }
 html.dark .logo { background: #FFCC00; color: #191919; }
 
@@ -97,15 +98,15 @@ html.dark .trackbox .hint { color: #BDBDB6; } html.dark .trackbox .hint button {
 .osb .brandrow { display: flex; align-items: center; gap: 10px; padding: 2px 8px 14px; font-weight: 800; font-size: 21px; color: var(--side-ink); font-family: var(--head-font); }
 .osb .whoami { display: flex; align-items: center; gap: 10px; background: var(--side-soft); color: var(--side-ink); border-radius: 12px; padding: 8px 10px; margin: 0 2px 8px; cursor: pointer; border: 0; font: inherit; text-align: start; }
 .osb .whoami b { display: block; font-size: 14px; line-height: 1.2; color: var(--side-ink); } .osb .whoami small { color: var(--side-muted); font-size: 12px; }
-.osb a.nav { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 10px; color: var(--side-ink); font-weight: 650; cursor: pointer; text-decoration: none; }
+.osb a.nav { display: flex; align-items: center; gap: 12px; padding: 9px 12px; min-height: 44px; border-radius: 10px; color: var(--side-ink); font-weight: 650; cursor: pointer; text-decoration: none; }
 .osb a.nav:hover { background: var(--side-soft); } .osb a.nav.on { background: var(--side-on-bg); color: var(--side-on-ink); }
 .osb a.nav .count { margin-inline-start: auto; background: #FFCC00; color: #191919; font-size: 12px; font-weight: 800; border-radius: 999px; padding: 1px 7px; }
 .osb h6 { margin: 14px 10px 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--side-muted); font-weight: 800; }
 .osb .sp { flex: 1; }
-.osb .sbsearchbox { display: flex; align-items: center; gap: 8px; background: var(--side-soft); border-radius: 10px; padding: 0 10px; margin: 0 2px 8px; color: var(--side-muted); }
+.osb .sbsearchbox { display: flex; align-items: center; gap: 8px; background: var(--side-soft); border-radius: 10px; padding: 0 10px; margin: 0 2px 8px; min-height: 44px; color: var(--side-muted); }
 .osb .sbsearch { border: 0; background: transparent; color: var(--side-ink); padding: 9px 0; width: 100%; outline: none; font: inherit; } .osb .sbsearch::placeholder { color: var(--side-muted); }
 .osb .sbtools { display: flex; align-items: center; gap: 6px; padding: 8px 6px 2px; border-top: 1px solid var(--side-soft); } .osb select.lang { flex: 1; min-width: 0; background: var(--side-soft); color: var(--side-ink); border-color: var(--side-soft); }
-.osb .icon-btn { color: var(--side-ink); } .osb .icon-btn:hover { background: var(--side-soft); }
+.osb .icon-btn { color: var(--side-ink); min-width: 44px; min-height: 44px; } .osb .icon-btn:hover { background: var(--side-soft); }
 .omain { padding: 24px 30px 60px; max-width: 1360px; width: 100%; }
 .obar { display: none; }
 @media (max-width: 900px) { .oapp { grid-template-columns: 1fr; } .osb { position: fixed; z-index: 70; width: 270px; transform: translateX(-105%); transition: transform .2s; inset-inline-start: 0; } [dir=rtl] .osb { transform: translateX(105%); } .osb.open { transform: none; }
