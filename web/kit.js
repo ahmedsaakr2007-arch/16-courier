@@ -213,7 +213,7 @@
     var max = Math.max.apply(null, items.map(function (i) { return i.value; }).concat([1])), s = sv(w, hgt);
     var id = 'g' + Math.floor(Math.random() * 1e6);
     var defs = K.svg('defs', {}, K.svg('linearGradient', {id: id, x1: 0, x2: 0, y1: 0, y2: 1},
-      K.svg('stop', {offset: '0%', 'stop-color': 'var(--accent)', 'stop-opacity': .35}), K.svg('stop', {offset: '100%', 'stop-color': 'var(--accent)', 'stop-opacity': 0})));
+      K.svg('stop', {offset: '0%', 'stop-color': 'var(--chart-ink, #191919)', 'stop-opacity': .16}), K.svg('stop', {offset: '100%', 'stop-color': 'var(--chart-ink, #191919)', 'stop-opacity': 0})));
     s.appendChild(defs);
     for (var g = 0; g <= 4; g++) { var y = padT + (hgt - padT - padB) * g / 4;
       s.appendChild(K.svg('line', {x1: 0, x2: w, y1: y, y2: y, stroke: 'var(--line)', 'stroke-dasharray': '3 4'})); }
