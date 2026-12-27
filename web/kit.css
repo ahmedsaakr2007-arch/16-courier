@@ -40,7 +40,7 @@ textarea { min-height: 84px; resize: vertical; }
 .row.between { justify-content: space-between; }
 .grow { flex: 1; }
 .stack { display: flex; flex-direction: column; gap: 14px; }
-select.lang { width: auto; padding: 6px 10px; border-radius: 999px; font-size: 13px; }
+select.lang { width: auto; padding: 6px 10px; border-radius: 999px; font-size: 14px; min-height: 44px; }
 
 /* cards */
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px 20px; min-width: 0; }

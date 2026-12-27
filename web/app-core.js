@@ -162,6 +162,7 @@ if (window.I18N) I18N.apply();
         h('button', {class: 'btn primary', type: 'button', onclick: submit}, T('Sign in')), msg),
       h('p', {style: {margin: '14px 0 0', fontSize: '13px', color: 'var(--muted)'}}, 'Demo account: demo \u00b7 demo1234'),
       h('div', {class: 'row', style: {marginTop: '14px'}}, h('a', {class: 'btn ghost', href: '#/gate'}, T('Back'))))));
+    if (PW.foot) PW.foot(root.querySelector('.gate'));
     if (window.I18N) I18N.apply();
     passIn.focus();
   };
