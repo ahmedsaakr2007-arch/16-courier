@@ -148,8 +148,7 @@
         wrap.appendChild(ul);
         var svc = h('div', {class: 'ratelist'});
         (c.services || []).forEach(function (s) {
-          var days = s.sla_days === 0 ? 'Same day' : s.sla_days === 1 ? 'Next working day' : 'About ' + s.sla_days + ' working days';
-          svc.appendChild(h('div', {class: 'raterow'}, h('b', null, s.name), h('span', null, s.note || ''), h('span', {class: 'days'}, days)));
+          svc.appendChild(h('div', {class: 'raterow'}, h('b', null, s.name), h('span', null, s.note || '')));
         });
         wrap.appendChild(svc);
         if (c.cod) wrap.appendChild(h('p', {class: 'codline'}, 'Cash on delivery: the courier collects from the recipient, the parcel holds the amount, and the sender is paid out in the hub console.'));
