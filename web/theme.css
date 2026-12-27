@@ -69,6 +69,10 @@ html.dark .logo { background: #FFCC00; color: #191919; }
 .doc .back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 800; color: #B5040E; text-decoration: none; }
 .appfoot .fsep { margin: 0 8px; } .appfoot a { min-height: 44px; display: inline-flex; align-items: center; }
 .appfoot .fitem { white-space: nowrap; display: inline-flex; align-items: center; }
+@media (max-width: 620px) {
+  .appfoot .fsep { display: none; }
+  .appfoot .fitem, .appfoot a.fbrand { margin: 0 10px; }
+}
 .gate .topbar { background: #FFCC00; color: #191919; padding: 14px 24px; display: flex; align-items: center; gap: 12px; }
 .gate .topbar .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 22px; letter-spacing: .01em; color: #191919; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .gate .topbar .sp { flex: 1; } .gate .topbar .icon-btn { color: #191919; } .gate .topbar select.lang { background: #FFFFFF; color: #191919; border-color: #191919; max-width: 190px; }
