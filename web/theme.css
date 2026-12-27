@@ -58,8 +58,8 @@ html.dark .logo { background: #FFCC00; color: #191919; } html.dark body.m-h .log
 .gate .lead { color: #4A4A4A; max-width: 700px; margin: 0 0 20px; font-size: 16.5px; }
 .trackbox { background: #FFFFFF; color: #191919; border: 1px solid #DDDBD2; border-top: 5px solid #FFCC00; border-radius: 8px; padding: 18px 20px; box-shadow: var(--shadow); display: grid; gap: 12px; }
 .trackbox .row { display: flex; gap: 10px; flex-wrap: wrap; } .trackbox input { flex: 1 1 260px; background: #FFFFFF; color: #191919; border: 2px solid #191919; border-radius: 6px; padding: 12px 14px; font: inherit; font-size: 17px; font-weight: 700; letter-spacing: .04em; }
-.trackbox .btn.primary { background: #D40511; color: #FFFFFF; border-color: #D40511; font-size: 16px; padding: 0 26px; } .trackbox .btn.primary:hover { background: #A80410; }
-.trackbox .hint { color: #5A5A5A; font-size: 13px; } .trackbox .hint button { background: none; border: 0; color: #B5040E; font: inherit; font-weight: 800; cursor: pointer; text-decoration: underline; padding: 0 4px; }
+.trackbox .btn.primary { background: #D40511; color: #FFFFFF; border-color: #D40511; font-size: 16px; padding: 0 26px; min-height: 44px; } .trackbox .btn.primary:hover { background: #A80410; }
+.trackbox .hint { color: #5A5A5A; font-size: 14px; } .trackbox .hint button { background: none; border: 0; color: #B5040E; font: inherit; font-weight: 800; cursor: pointer; text-decoration: underline; padding: 0 4px; }
 .faces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 26px; }
 .face { border-radius: 8px; padding: 20px; display: grid; gap: 8px; text-align: start; cursor: pointer; border: 0; font: inherit; align-content: start; box-shadow: 0 3px 0 rgba(0, 0, 0, .25); }
 .face h2 { margin: 0; font-size: 20px; } .face p { margin: 0; font-size: 14px; }
@@ -198,6 +198,6 @@ html.dark .exc { border-inline-start-color: #FF6B74; }
 .rcard { display: grid; gap: 8px; text-decoration: none; color: var(--ink); border-top: 5px solid var(--rc, var(--accent)); } .rcard:hover { border-color: var(--accent); }
 .count2 { background: #DC291E; color: #FFFFFF; font-size: 11.5px; font-weight: 800; border-radius: 999px; padding: 1px 7px; }
 
-.appfoot { margin: 30px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); text-align: center; }
+.appfoot { margin: 30px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); text-align: center; }
 .appfoot a { color: inherit; text-decoration: none; }
 .appfoot a:hover { text-decoration: underline; }
