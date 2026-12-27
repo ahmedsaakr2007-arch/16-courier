@@ -37,6 +37,7 @@ html.dark body.m-d { --side: #0B0B0B; --side-ink: #F3F3F0; --side-soft: #232323;
 body { background: var(--page-bg); font-family: var(--font); color: var(--ink); }
 h1, h2, h3 { font-family: var(--head-font); font-weight: 800; letter-spacing: -.01em; color: var(--ink); }
 .icon-btn { min-width: 44px; min-height: 44px; }
+.input, input.input, select.input { min-height: 44px; }
 .btn { font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; } a.btn, a.btn:hover { text-decoration: none; }
 .logo { width: 36px; height: 36px; border-radius: 6px; background: #191919; color: #FFCC00; display: grid; place-items: center; font-weight: 900; font-size: 19px; }
 html.dark .logo { background: #FFCC00; color: #191919; }
