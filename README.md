@@ -2,6 +2,14 @@
 
 Python app for courier companies: tracking timeline, shipping quotes, hub scanning, driver routes and cash on delivery.
 
+## Live
+
+https://parcelway-two.vercel.app
+
+Demo account: `demo` / `demo1234`. Deployed on Vercel from this repo's `main` branch.
+
+---
+
 ## Run
 
     python app.py
