@@ -5,10 +5,24 @@
     var f = document.createElement('footer');
     f.className = 'appfoot no-print';
     var a = document.createElement('a');
-    a.href = '/';
+    a.href = '#/gate';
+    a.className = 'fbrand';
     a.textContent = 'ParcelWay';
     f.appendChild(a);
-    f.appendChild(document.createTextNode(' \u00B7 ' + new Date().getFullYear()));
+    [['#/help', 'Help'], ['#/terms', 'Terms'], ['#/privacy', 'Privacy'], ['#/contact', 'Contact']].forEach(function (p) {
+      var sep = document.createElement('span');
+      sep.className = 'fsep';
+      sep.textContent = '\u00B7';
+      f.appendChild(sep);
+      var l = document.createElement('a');
+      l.href = p[0];
+      l.textContent = p[1];
+      f.appendChild(l);
+    });
+    var yr = document.createElement('span');
+    yr.className = 'fyr';
+    yr.textContent = '\u00B7 ' + new Date().getFullYear();
+    f.appendChild(yr);
     mount.appendChild(f);
     if (window.MutationObserver) {
       new MutationObserver(function () {
@@ -21,9 +35,11 @@
   PW.foot = foot;
   function root() { return document.getElementById('root'); }
   function parts() { return (location.hash || '').replace(/^#\/?/, '').split('/'); }
+  var DOCS = {help: 1, terms: 1, privacy: 1, contact: 1};
   function route() {
     var p = parts(), r = root();
     clearInterval(timer);
+    if (DOCS[p[0]] && PW.doc) { shellMode = ''; PW.doc(r, p[0]); return; }
     if (p[0] === 'gate' || (!p[0] && !localStorage.getItem('pw_mode')) || !PW.user()) { shellMode = ''; PW.gate(r); return; }
     if (!p[0]) { location.hash = '#/' + (PW.HOME[localStorage.getItem('pw_mode')] || 'c/home'); return; }
     var mode = p[0] === 'h' ? 'h' : p[0] === 'd' ? 'd' : 'c';
@@ -46,7 +62,7 @@
   var brandName = null;
   function brand() {
     function paint(name) {
-      K.$$('.brand, .brandrow, .obar b, .appfoot a').forEach(function (el) {
+      K.$$('.brand, .brandrow, .obar b, .appfoot a.fbrand').forEach(function (el) {
         var n = el.lastChild;
         if (n && n.nodeType === 3) n.nodeValue = ' ' + name;
       });

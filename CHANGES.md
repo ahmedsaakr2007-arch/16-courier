@@ -1,5 +1,16 @@
 # ParcelWay - change list 02, section 21
 
+## 22. One brand, and the front page's missing sections
+
+- **Palette.** `web/theme.css` named three competitors' hex codes and painted each of the three faces with one of them: DHL yellow and red for the customer, FedEx purple for the hub, Bosta black and lime for the driver, Aramex red for exceptions. The front page read as three companies because it was three companies. One brand now: `#FFCC00` with `#191919` ink, `#D40511` red for actions and alerts only. The hub and driver faces inherit it. `--page-bg` is `#FFFFFF` on every face, cards separate by a hairline border and the existing shadow.
+- **Doors.** `I ship parcels` stays filled yellow with black ink; `I run the hub` and `I drive a route` are white cards with a thin border, black icon, black text and black arrow. One filled card, so the page says who it is for.
+- **Sign-in** is a card centred in the viewport at both widths instead of a form in the top third of an empty page, with the footer at the foot of the page rather than stranded under the form.
+- **How it works**: three steps between the tracking box and the doors.
+- **Where we deliver**: branches, regions, cities, service levels and the cash-on-delivery line, all read from `/api/public/coverage` (`ParcelWayHub.coverage()`), which reads `branches` and `service_levels`. No success rate, no customer count, no founding year, no branch count that is not a `COUNT(*)`. If the request fails the block removes itself rather than showing an empty card.
+- **Footer** on every screen: brand, Help, Terms, Privacy, Contact, year. Each link resolves to a real page (`PW.doc`, `web/app-core.js`, routed in `web/app-boot.js`), and the pages say what the system is: a demonstration with sample records, no carriage and no payment, no switchboard and no street address because it has neither.
+- **Multi-waybill tracking**: the box takes up to six waybills separated by commas, spaces or semicolons and renders one result per waybill, with a per-waybill error when one does not resolve. Aramex takes several at once and this took one.
+- **`tests/test_counts.py`** fills a branch past the 30-row page and asserts `to_receive_total` counts every parcel while the list stays at 30 (1a15447), and that `coverage()` matches the network tables.
+
 Built from `ahmedsaakr2007-arch/16-courier` at commit `1a481a4`. Full files, not
 patches. No password, key, token or `.env` is in this zip; the demo database
 (`parcelway.db`), `__pycache__` and `.pytest_cache` are not either - the app

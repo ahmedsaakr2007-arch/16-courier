@@ -55,3 +55,17 @@ class ParcelWayHub(BillingMixin):
                 "ready_total": int(self.db.value(f"SELECT COUNT(*) FROM shipments WHERE status = 'at_origin_hub' AND origin_branch_id != dest_branch_id {where}", arg, 0)),
                 "pickups": [p for p in self.my_pickups(uid) if p["status"] in ("requested", "assigned") and p["on_date"] >= core.today().isoformat()][:12],
                 "branch": self.branch(b) if b else None}
+
+    def coverage(self) -> dict[str, Any]:
+        """Front-page facts, read from the network and the rate card. No claim here is written by hand."""
+        rows = self.db.rows("SELECT city, region FROM branches WHERE active = 1 ORDER BY region, city")
+        regions: list[dict[str, Any]] = []
+        for r in rows:
+            hit = next((x for x in regions if x["region"] == r["region"]), None)
+            if hit is None:
+                hit = {"region": r["region"], "cities": []}
+                regions.append(hit)
+            hit["cities"].append(r["city"])
+        services = self.db.rows("SELECT code, name, sla_days, cutoff_hour, note FROM service_levels ORDER BY sla_days, multiplier DESC")
+        cod = bool(self.db.value("SELECT COUNT(*) FROM pragma_table_info('shipments') WHERE name = 'cod_amount'", [], 0))
+        return {"branches": len(rows), "regions": regions, "services": services, "cod": cod}

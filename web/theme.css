@@ -1,11 +1,11 @@
-/* ParcelWay theme. References: DHL (yellow #FFCC00, red #D40511, black #191919) for the customer face and public tracking,
-   FedEx (purple #4D148C, orange #FF6200) for the hub operations face (Ship Manager style scanning and manifests),
-   Bosta (near-black #111619, lime #E2F813) for the driver app face, Aramex red #DC291E for exceptions.
+/* ParcelWay theme. One brand: yellow #FFCC00 with black ink #191919 on it, and red #D40511 for actions and alerts only.
+   Everything else is white cards on a white page separated by a hairline border and a soft shadow. The three faces (customer,
+   hub, driver) share the same palette on purpose: one company, three consoles, not three companies.
    Rule: light background gets dark text, dark background gets light text, every pair is declared together. Dark mode lifts the accents. */
 :root {
   --font: "Inter", "Segoe UI", "Helvetica Neue", Arial, system-ui, -apple-system, "Noto Sans", "Noto Sans Arabic", sans-serif;
   --head-font: "Inter", "Segoe UI", "Helvetica Neue", Arial, system-ui, "Noto Sans", "Noto Sans Arabic", sans-serif;
-  --ink: #191919; --muted: #5A5A5A; --page-bg: #F6F6F4; --page-solid: #F6F6F4; --card: #FFFFFF; --head: #F0EFEA; --line: #DDDBD2; --field: #FFFFFF;
+  --ink: #191919; --muted: #5A5A5A; --page-bg: #FFFFFF; --page-solid: #FFFFFF; --card: #FFFFFF; --head: #F7F7F4; --line: #DDDBD2; --field: #FFFFFF;
   --accent: #D40511; --accent-dark: #A80410; --on-accent: #FFFFFF; --accent-soft: #FFF1C2; --soft-ink: #5C4400; --ring: #D40511; --link: #B5040E;
   --yellow: #FFCC00; --yellow-ink: #191919;
   --green: #1E6B22; --green-bg: #DDF3DE; --green-ink: #14480A;
@@ -25,30 +25,46 @@ html.dark {
   --side: #0B0B0B; --side-ink: #F3F3F0; --side-soft: #232323; --side-muted: #BDBDB6; --side-on-bg: #FFCC00; --side-on-ink: #191919;
   --bar: #0B0B0B; --bar-ink: #F3F3F0;
 }
-/* hub face: FedEx */
-body.m-h { --ink: #1D1030; --muted: #5B4F70; --page-bg: #F5F2FA; --page-solid: #F5F2FA; --head: #ECE6F5; --line: #D8CEE8;
-  --accent: #4D148C; --accent-dark: #380E66; --on-accent: #FFFFFF; --accent-soft: #EADDFB; --soft-ink: #2F0A59; --ring: #4D148C; --link: #4D148C;
-  --side: #4D148C; --side-ink: #FFFFFF; --side-soft: #6422AE; --side-muted: #DCCBF3; --side-on-bg: #FF6200; --side-on-ink: #1A0A00; --bar: #4D148C; --bar-ink: #FFFFFF; --yellow: #FF6200; --yellow-ink: #1A0A00; }
-html.dark body.m-h { --ink: #F1EAFB; --muted: #C3B6D8; --page-bg: #130A20; --page-solid: #130A20; --card: #1E1230; --head: #2A1A42; --line: #3D2A5A; --field: #130A20;
-  --accent: #C3A0F5; --accent-dark: #DCC6FA; --on-accent: #22093F; --accent-soft: #3A2358; --soft-ink: #EBDDFF; --ring: #FF8A3D; --link: #D5B8FA;
-  --side: #0D0618; --side-ink: #F1EAFB; --side-soft: #241538; --side-muted: #B9ABCF; --side-on-bg: #FF8A3D; --side-on-ink: #1A0A00; --bar: #0D0618; --bar-ink: #F1EAFB; --yellow: #FF8A3D; }
-/* driver face: Bosta */
-body.m-d { --ink: #111619; --muted: #4B5560; --page-bg: #F2F4EC; --page-solid: #F2F4EC; --head: #E8EBDD; --line: #D2D7C2;
-  --accent: #111619; --accent-dark: #000000; --on-accent: #E2F813; --accent-soft: #F3FBB0; --soft-ink: #2C3300; --ring: #111619; --link: #2E3A00;
-  --side: #111619; --side-ink: #FFFFFF; --side-soft: #232B31; --side-muted: #B8C2C9; --side-on-bg: #E2F813; --side-on-ink: #111619; --bar: #111619; --bar-ink: #E2F813; --yellow: #E2F813; --yellow-ink: #111619; }
-html.dark body.m-d { --ink: #EEF2E6; --muted: #B2BBA6; --page-bg: #0A0D0F; --page-solid: #0A0D0F; --card: #151B1F; --head: #1E262B; --line: #2D373D; --field: #0A0D0F;
-  --accent: #E2F813; --accent-dark: #F0FF6A; --on-accent: #111619; --accent-soft: #2B3300; --soft-ink: #F3FBB0; --ring: #E2F813; --link: #E2F813;
-  --side: #060809; --side-ink: #EEF2E6; --side-soft: #182024; --side-muted: #AEB8A2; --side-on-bg: #E2F813; --side-on-ink: #111619; --bar: #060809; --bar-ink: #E2F813; }
+/* hub face: the same company, the same yellow, a denser console */
+body.m-h { --page-bg: #FFFFFF; --page-solid: #FFFFFF; --head: #F7F7F4; --line: #DDDBD2;
+  --side: #FFCC00; --side-ink: #191919; --side-soft: #F2BD00; --side-muted: #4A3A00; --side-on-bg: #191919; --side-on-ink: #FFCC00; --bar: #FFCC00; --bar-ink: #191919; --yellow: #FFCC00; --yellow-ink: #191919; }
+html.dark body.m-h { --side: #0B0B0B; --side-ink: #F3F3F0; --side-soft: #232323; --side-muted: #BDBDB6; --side-on-bg: #FFCC00; --side-on-ink: #191919; --bar: #0B0B0B; --bar-ink: #F3F3F0; }
+/* driver face: the same company again, one hand free */
+body.m-d { --page-bg: #FFFFFF; --page-solid: #FFFFFF; --head: #F7F7F4; --line: #DDDBD2;
+  --side: #FFCC00; --side-ink: #191919; --side-soft: #F2BD00; --side-muted: #4A3A00; --side-on-bg: #191919; --side-on-ink: #FFCC00; --bar: #FFCC00; --bar-ink: #191919; --yellow: #FFCC00; --yellow-ink: #191919; }
+html.dark body.m-d { --side: #0B0B0B; --side-ink: #F3F3F0; --side-soft: #232323; --side-muted: #BDBDB6; --side-on-bg: #FFCC00; --side-on-ink: #191919; --bar: #0B0B0B; --bar-ink: #F3F3F0; }
 
 body { background: var(--page-bg); font-family: var(--font); color: var(--ink); }
 h1, h2, h3 { font-family: var(--head-font); font-weight: 800; letter-spacing: -.01em; color: var(--ink); }
 .btn { font-weight: 700; } a.btn, a.btn:hover { text-decoration: none; }
-.logo { width: 36px; height: 36px; border-radius: 6px; background: #D40511; color: #FFFFFF; display: grid; place-items: center; font-weight: 900; font-size: 19px; }
-body.m-h .logo { background: #FF6200; color: #1A0A00; } body.m-d .logo { background: #E2F813; color: #111619; }
-html.dark .logo { background: #FFCC00; color: #191919; } html.dark body.m-h .logo { background: #FF8A3D; }
+.logo { width: 36px; height: 36px; border-radius: 6px; background: #191919; color: #FFCC00; display: grid; place-items: center; font-weight: 900; font-size: 19px; }
+html.dark .logo { background: #FFCC00; color: #191919; }
 
 /* ------------------------------------------------ gate (public tracking in DHL style) */
-.gate { min-height: 100vh; background: #F6F6F4; color: #191919; }
+.gate { min-height: 100vh; background: #FFFFFF; color: #191919; display: flex; flex-direction: column; }
+.gate .gate-in { flex: 1; }
+.gate .appfoot { margin: 0; padding: 14px 22px 18px; border-top: 1px solid #DDDBD2; background: #FFFFFF; }
+.gate.signin .gate-in { display: grid; place-items: center; align-content: center; }
+.signin-card { width: 100%; max-width: 420px; background: #FFFFFF; border: 1px solid #DDDBD2; border-radius: 8px; padding: 24px; box-shadow: var(--shadow); }
+/* how it works + coverage: front-page facts, all of them read from the system */
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 26px 0 0; }
+.step { background: #FFFFFF; border: 1px solid #DDDBD2; border-radius: 8px; padding: 18px 18px 16px; box-shadow: var(--shadow); }
+.step .num { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #FFCC00; color: #191919; font-weight: 900; font-size: 15px; }
+.step h3 { margin: 10px 0 4px; font-size: 17px; } .step p { margin: 0; font-size: 14px; color: #4A4A4A; }
+.coverage { margin: 30px 0 0; padding: 22px; background: #FFFFFF; border: 1px solid #DDDBD2; border-radius: 8px; box-shadow: var(--shadow); }
+.coverage h2 { margin: 0 0 6px; font-size: 22px; } .coverage .lead2 { margin: 0 0 14px; font-size: 15px; color: #4A4A4A; }
+.coverage ul.regions { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 20px; }
+.coverage ul.regions li { font-size: 14px; color: #191919; } .coverage ul.regions b { display: block; font-size: 15px; }
+.svc { display: grid; gap: 8px; border-top: 1px solid #DDDBD2; padding-top: 14px; }
+.svcrow { display: grid; grid-template-columns: 130px 1fr auto; gap: 12px; align-items: baseline; font-size: 14px; }
+.svcrow b { font-size: 15px; } .svcrow .days { font-weight: 800; color: #191919; white-space: nowrap; }
+.codline { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid #DDDBD2; font-size: 14px; color: #4A4A4A; }
+@media (max-width: 820px) { .steps { grid-template-columns: 1fr; } .coverage ul.regions { grid-template-columns: 1fr; } .svcrow { grid-template-columns: 1fr; gap: 2px; } }
+/* public pages behind the footer links */
+.doc { max-width: 760px; margin: 0 auto; padding: 30px 22px 60px; }
+.doc h1 { font-size: 32px; margin: 0 0 10px; } .doc h2 { font-size: 18px; margin: 22px 0 6px; } .doc p, .doc li { font-size: 15.5px; line-height: 1.55; color: #333; }
+.doc .back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 800; color: #B5040E; text-decoration: none; }
+.appfoot .fsep { margin: 0 8px; } .appfoot a { min-height: 44px; display: inline-flex; align-items: center; }
 .gate .topbar { background: #FFCC00; color: #191919; padding: 14px 24px; display: flex; align-items: center; gap: 12px; }
 .gate .topbar .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 22px; letter-spacing: .01em; color: #191919; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .gate .topbar .sp { flex: 1; } .gate .topbar .icon-btn { color: #191919; } .gate .topbar select.lang { background: #FFFFFF; color: #191919; border-color: #191919; max-width: 190px; }
@@ -61,11 +77,12 @@ html.dark .logo { background: #FFCC00; color: #191919; } html.dark body.m-h .log
 .trackbox .btn.primary { background: #D40511; color: #FFFFFF; border-color: #D40511; font-size: 16px; padding: 0 26px; min-height: 44px; } .trackbox .btn.primary:hover { background: #A80410; }
 .trackbox .hint { color: #5A5A5A; font-size: 14px; } .trackbox .hint button { background: none; border: 0; color: #B5040E; font: inherit; font-weight: 800; cursor: pointer; text-decoration: underline; padding: 0 4px; }
 .faces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 26px; }
-.face { border-radius: 8px; padding: 20px; display: grid; gap: 8px; text-align: start; cursor: pointer; border: 0; font: inherit; align-content: start; box-shadow: 0 3px 0 rgba(0, 0, 0, .25); }
+.face { border-radius: 8px; padding: 20px; display: grid; gap: 8px; text-align: start; cursor: pointer; border: 1px solid #DDDBD2; font: inherit; align-content: start; box-shadow: var(--shadow); background: #FFFFFF; }
 .face h2 { margin: 0; font-size: 20px; } .face p { margin: 0; font-size: 14px; }
-.face.f1 { background: #FFCC00; } .face.f1 h2, .face.f1 p, .face.f1 .go { color: #191919; } .face.f1:hover { background: #FFD633; }
-.face.f2 { background: #4D148C; } .face.f2 h2, .face.f2 p, .face.f2 .go { color: #FFFFFF; } .face.f2:hover { background: #6422AE; }
-.face.f3 { background: #111619; } .face.f3 h2, .face.f3 p { color: #FFFFFF; } .face.f3 .go { color: #E2F813; } .face.f3:hover { background: #232B31; }
+.face.f1 { background: #FFCC00; border-color: #FFCC00; } .face.f1 h2, .face.f1 p, .face.f1 .go, .face.f1 svg { color: #191919; } .face.f1:hover { background: #FFD633; border-color: #FFD633; }
+.face.f2, .face.f3 { background: #FFFFFF; } .face.f2 h2, .face.f2 p, .face.f2 .go, .face.f2 svg, .face.f3 h2, .face.f3 p, .face.f3 .go, .face.f3 svg { color: #191919; }
+.face.f2:hover, .face.f3:hover { background: #F7F7F4; border-color: #191919; }
+.face:focus-visible { outline: 3px solid #D40511; outline-offset: 2px; }
 .face .go { font-weight: 800; display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; }
 .gate .result { margin-top: 18px; }
 html.dark .gate { background: #121212; color: #F3F3F0; } html.dark .gate h1 { color: #F3F3F0; } html.dark .gate h1 em { color: #FF6B74; } html.dark .gate .lead { color: #BDBDB6; }

@@ -123,8 +123,39 @@
     var box = h('div', {class: 'result'});
     var inp = h('input', {type: 'text', placeholder: PW.T('Waybill number'), 'aria-label': PW.T('Waybill number'), onkeydown: function (e) { if (e.key === 'Enter') look(); }});
     function look(code) {
-      var c = (code || inp.value).trim(); if (!c) return; inp.value = c; K.clear(box);
-      K.api('track?code=' + encodeURIComponent(c)).then(function (t) { box.appendChild(PW.trackView(t)); if (window.I18N) I18N.apply(); }).catch(function (e) { box.appendChild(h('div', {class: 'alert bad'}, K.icon('alert', 18), e.message || String(e))); });
+      var raw = (code || inp.value).trim(); if (!raw) return; inp.value = raw; K.clear(box);
+      var codes = raw.split(/[\s,;]+/).filter(Boolean).slice(0, 6);
+      if (!codes.length) return;
+      if (codes.length > 1) box.appendChild(h('p', {class: 'hint'}, codes.length + ' waybills'));
+      codes.forEach(function (c) {
+        K.api('track?code=' + encodeURIComponent(c)).then(function (t) { box.appendChild(PW.trackView(t)); if (window.I18N) I18N.apply(); })
+          .catch(function (e) { box.appendChild(h('div', {class: 'alert bad'}, K.icon('alert', 18), c + ': ' + (e.message || String(e)))); });
+      });
+    }
+    function stepsBlock() {
+      return h('div', {class: 'steps'},
+        h('div', {class: 'step'}, h('span', {class: 'num'}, '1'), h('h3', null, 'Book it'), h('p', null, 'A live quote from the rate card, the delivery address, then hand the parcel over at the counter or book a pickup.')),
+        h('div', {class: 'step'}, h('span', {class: 'num'}, '2'), h('h3', null, 'We collect it'), h('p', null, 'The counter scans it in and it leaves on a manifest for the destination city.')),
+        h('div', {class: 'step'}, h('span', {class: 'num'}, '3'), h('h3', null, 'It arrives'), h('p', null, 'Signed for at the door, with the cash collected from the recipient where the sender asked for it.')));
+    }
+    function coverageBlock() {
+      var wrap = h('div', {class: 'coverage'});
+      K.api('public/coverage').then(function (c) {
+        wrap.appendChild(h('h2', null, 'Where we deliver'));
+        wrap.appendChild(h('p', {class: 'lead2'}, c.branches + ' branches across ' + (c.regions || []).length + ' regions of Egypt.'));
+        var ul = h('ul', {class: 'regions'});
+        (c.regions || []).forEach(function (r) { ul.appendChild(h('li', null, h('b', null, r.region), r.cities.join(', '))); });
+        wrap.appendChild(ul);
+        var svc = h('div', {class: 'svc'});
+        (c.services || []).forEach(function (s) {
+          var days = s.sla_days === 0 ? 'Same day' : s.sla_days === 1 ? 'Next working day' : 'About ' + s.sla_days + ' working days';
+          svc.appendChild(h('div', {class: 'svcrow'}, h('b', null, s.name), h('span', null, s.note || ''), h('span', {class: 'days'}, days)));
+        });
+        wrap.appendChild(svc);
+        if (c.cod) wrap.appendChild(h('p', {class: 'codline'}, 'Cash on delivery: the courier collects from the recipient, the parcel holds the amount, and the sender is paid out in the hub console.'));
+        if (window.I18N) I18N.apply();
+      }).catch(function () { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); });
+      return wrap;
     }
     root.appendChild(h('div', {class: 'gate'},
       h('div', {class: 'topbar'}, h('span', {class: 'brand'}, h('span', {class: 'logo'}, K.icon('box', 20)), 'ParcelWay'), h('span', {class: 'sp'}), K.langPicker(), K.themeButton()),
@@ -133,12 +164,14 @@
         h('h1', null, 'Track a parcel. ', h('em', null, 'Ship the next one.')),
         h('p', {class: 'lead'}, 'Express courier for Egypt: same day inside the city, next day, and standard between governorates. Track with a waybill, no account needed.'),
         h('div', {class: 'trackbox'}, h('div', {class: 'row'}, inp, h('button', {class: 'btn primary', type: 'button', onclick: function () { look(); }}, K.icon('search', 18), PW.T('Track'))),
-          h('div', {class: 'hint'}, PW.T('Try a demo waybill:'), h('button', {type: 'button', onclick: function () { K.api('shipments?u=14').then(function (r) { if (r.length) look(r[0].waybill); }).catch(K.fail); }}, PW.T('Show a demo parcel')))),
+          h('div', {class: 'hint'}, PW.T('Try a demo waybill:'), h('button', {type: 'button', onclick: function () { K.api('shipments?u=14').then(function (r) { if (r.length) look(r[0].waybill); }).catch(K.fail); }}, PW.T('Show a demo parcel')), ' Several at once: separate them with a comma.')),
         box,
         h('div', {class: 'faces'},
           h('button', {class: 'face f1', type: 'button', onclick: function () { pick('c'); }}, K.icon('box', 30), h('h2', null, 'I ship parcels'), h('p', null, 'New shipment with a live quote, pickups, address book, invoices, claims and messages.'), h('span', {class: 'go'}, PW.T('Open my account'), K.icon('swap', 16))),
           h('button', {class: 'face f2', type: 'button', onclick: function () { pick('h'); }}, K.icon('scan', 30), h('h2', null, 'I run the hub'), h('p', null, 'Scan station, manifests, route planning, exceptions, cash on delivery, network and reports.'), h('span', {class: 'go'}, PW.T('Open hub console'), K.icon('swap', 16))),
-          h('button', {class: 'face f3', type: 'button', onclick: function () { pick('d'); }}, K.icon('truck', 30), h('h2', null, 'I drive a route'), h('p', null, 'Today stops in order, delivery code check, failed attempts, cash on hand and weekly stats.'), h('span', {class: 'go'}, PW.T('Open driver app'), K.icon('swap', 16)))))));
+          h('button', {class: 'face f3', type: 'button', onclick: function () { pick('d'); }}, K.icon('truck', 30), h('h2', null, 'I drive a route'), h('p', null, 'Today stops in order, delivery code check, failed attempts, cash on hand and weekly stats.'), h('span', {class: 'go'}, PW.T('Open driver app'), K.icon('swap', 16)))),
+        stepsBlock(),
+        coverageBlock())));
         root.querySelector('.gate-in').appendChild(h('p', {class: 'demo-line', style: {margin: '14px 0 0', fontSize: '14px', color: 'var(--muted)'}}, 'Demo account: demo \u00b7 demo1234'));
     if (PW.foot) PW.foot(root.querySelector('.gate'));
 if (window.I18N) I18N.apply();
@@ -155,16 +188,54 @@ if (window.I18N) I18N.apply();
     var userIn = h('input', {class: 'input', value: user, 'aria-label': 'Username', oninput: function (e) { user = e.target.value; }});
     var passIn = h('input', {class: 'input', type: 'password', 'aria-label': 'Password', oninput: function (e) { pass = e.target.value; }, onkeydown: function (e) { if (e.key === 'Enter') submit(); }});
     K.clear(root);
-    root.appendChild(h('div', {class: 'gate'}, h('div', {class: 'gate-in', style: {maxWidth: '420px'}},
-      h('div', {class: 'brand'}, h('span', {class: 'logo'}, K.icon('box', 20)), 'ParcelWay'),
-      h('h1', {style: {fontSize: '28px'}}, T('Sign in')),
-      h('div', {class: 'stack'}, K.field(T('Username'), userIn), K.field(T('Password'), passIn),
-        h('button', {class: 'btn primary', type: 'button', onclick: submit}, T('Sign in')), msg),
-      h('p', {style: {margin: '14px 0 0', fontSize: '13px', color: 'var(--muted)'}}, 'Demo account: demo \u00b7 demo1234'),
-      h('div', {class: 'row', style: {marginTop: '14px'}}, h('a', {class: 'btn ghost', href: '#/gate'}, T('Back'))))));
+    root.appendChild(h('div', {class: 'gate signin'}, h('div', {class: 'gate-in', style: {maxWidth: '520px'}},
+      h('div', {class: 'signin-card'},
+        h('div', {class: 'brand', style: {marginBottom: '6px'}}, h('span', {class: 'logo'}, K.icon('box', 20)), 'ParcelWay'),
+        h('h1', {style: {fontSize: '28px'}}, T('Sign in')),
+        h('div', {class: 'stack'}, K.field(T('Username'), userIn), K.field(T('Password'), passIn),
+          h('button', {class: 'btn primary', type: 'button', onclick: submit}, T('Sign in')), msg),
+        h('p', {style: {margin: '14px 0 0', fontSize: '14px', color: 'var(--muted)'}}, 'Demo account: demo \u00b7 demo1234'),
+        h('div', {class: 'row', style: {marginTop: '14px'}}, h('a', {class: 'btn ghost', href: '#/gate'}, T('Back')))))));
     if (PW.foot) PW.foot(root.querySelector('.gate'));
     if (window.I18N) I18N.apply();
     passIn.focus();
+  };
+
+  /* ------------------------------------------------ public pages behind the footer */
+  PW.DOCS = {
+    help: {title: 'Help', intro: 'Everything on this site runs on one sample system: tracking is public, the rest needs the demo account.', sections: [
+      ['Tracking a parcel', 'Paste one or more waybill numbers into the box on the front page. Several at once work if you separate them with a comma. Tracking needs no account.'],
+      ['Sending one', 'Sign in as a customer for a live quote from the rate card, the pickup slots, the address book, invoices and claims. Every shipment shows its own tracking events.'],
+      ['Cash on delivery', 'The courier collects from the recipient at the door, the parcel holds the amount, and the sender is paid out in the hub console under Cash on delivery.'],
+      ['The demo account', 'Sign in with demo and demo1234. The three consoles are the customer account, the hub console and the driver app.'],
+      ['Nothing here is live', 'The shipments, customers and money are sample records. See Terms for what that means.']]},
+    terms: {title: 'Terms', intro: 'Short, because this is a demonstration system rather than a service you can buy.', sections: [
+      ['What this is', 'ParcelWay is a demonstration of a courier system: a rate card, a branch network, a hub console, a driver app and the customer account in front of them.'],
+      ['No carriage, no payment', 'Nothing ordered or booked here is collected, carried or delivered, and no payment is taken or owed. The invoices and cash figures are sample records.'],
+      ['Sample values', 'The rate card, the service levels and the branch network are sample values held in the demo database. They are not a published tariff.'],
+      ['What you type in', 'Use the demo account freely, but do not put real names, addresses or card details into it.']]},
+    privacy: {title: 'Privacy', intro: 'What this demonstration holds, and what it does not.', sections: [
+      ['The data', 'A sample database ships with the demo: sample customers, shipments, messages and invoices. Whatever you change while trying it stays in that sample.'],
+      ['The cookie', 'One cookie identifies your visit so the sample you are working in stays yours. It carries no personal details.'],
+      ['No tracking', 'There is no analytics, no advertising and no third-party tracking on these pages.'],
+      ['What not to enter', 'Do not enter real personal data. Nothing here needs it.']]},
+    contact: {title: 'Contact', intro: 'This demonstration has no switchboard, and inventing one would be worse than saying so.', sections: [
+      ['Customers', 'Support runs through Messages inside a customer account. Every shipment has a thread, and claims are raised from the shipment page.'],
+      ['Hub staff and drivers', 'The hub console carries Messages and Alerts, and the driver app has its own alerts.'],
+      ['Why there is no phone number', 'A real deployment would print the operator\u2019s own phone number and branch addresses here. This one has neither, so it prints neither.']]}};
+  PW.doc = function (root, name) {
+    var d = PW.DOCS[name] || PW.DOCS.help;
+    K.clear(root); document.body.className = '';
+    var body = h('div', {class: 'doc'}, h('a', {class: 'back', href: '#/gate'}, K.icon('swap', 16), 'Back to tracking'), h('h1', null, d.title), h('p', null, d.intro));
+    d.sections.forEach(function (s) { body.appendChild(h('h2', null, s[0])); body.appendChild(h('p', null, s[1])); });
+    var wrap = h('div', {class: 'gate'},
+      h('div', {class: 'topbar'}, h('a', {class: 'brand', href: '#/gate', style: {color: '#191919', textDecoration: 'none'}}, h('span', {class: 'logo'}, K.icon('box', 20)), 'ParcelWay'), h('span', {class: 'sp'}), K.langPicker(), K.themeButton()),
+      h('div', {class: 'redstrip'}),
+      h('div', {class: 'gate-in'}, body));
+    root.appendChild(wrap);
+    if (PW.foot) PW.foot(wrap);
+    window.scrollTo(0, 0);
+    if (window.I18N) I18N.apply();
   };
 
   /* ------------------------------------------------ shell */

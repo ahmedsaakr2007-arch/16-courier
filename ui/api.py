@@ -50,6 +50,7 @@ def build_routes(hub: ParcelWayHub) -> dict[str, Route]:
         "/api/search": lambda q, b: hub.search(me(q, b), q.get("q", "")),
         "/api/notifications": lambda q, b: hub.notifications(me(q, b)),
         "/api/notifications/read": lambda q, b: hub.read_all(me(q, b)),
+        "/api/public/coverage": lambda q, b: hub.coverage(),
         "/api/track": lambda q, b: hub.track(q.get("code", "")),
         "/api/quote": lambda q, b: hub.quote(b),
         "/api/customer/home": lambda q, b: hub.customer_home(me(q, b)),

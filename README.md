@@ -8,6 +8,12 @@ https://parcelway-two.vercel.app
 
 Demo account: `demo` / `demo1234`. Deployed on Vercel from this repo's `main` branch.
 
+### Reading a deploy back
+
+- **A push is live about 80 seconds after it lands.** A read-back inside that window shows the previous build, so it is a guess, not a read-back. Wait, then fetch `/app-core.js` and check for a marker from the commit you just pushed.
+- **Cache-bust every capture** with a `?v=` that changes per push, and date the capture to that value. A screenshot without a `?v=` can be a cached page from before the push.
+- **An export is a change and gets the same read-back as any other.** Commit `345b623` exists because `PW.foot = foot` was assigned before `var PW = window.PW` ran: every page rendered blank for about three minutes. One line is still a change.
+
 ---
 
 ## Run
