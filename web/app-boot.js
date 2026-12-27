@@ -10,18 +10,25 @@
     a.textContent = 'ParcelWay';
     f.appendChild(a);
     [['#/help', 'Help'], ['#/terms', 'Terms'], ['#/privacy', 'Privacy'], ['#/contact', 'Contact']].forEach(function (p) {
+      var item = document.createElement('span');
+      item.className = 'fitem';
       var sep = document.createElement('span');
       sep.className = 'fsep';
       sep.textContent = '\u00B7';
-      f.appendChild(sep);
+      item.appendChild(sep);
       var l = document.createElement('a');
       l.href = p[0];
       l.textContent = p[1];
-      f.appendChild(l);
+      item.appendChild(l);
+      f.appendChild(item);
     });
     var yr = document.createElement('span');
-    yr.className = 'fyr';
-    yr.textContent = '\u00B7 ' + new Date().getFullYear();
+    yr.className = 'fitem';
+    var sep2 = document.createElement('span');
+    sep2.className = 'fsep';
+    sep2.textContent = '\u00B7';
+    yr.appendChild(sep2);
+    yr.appendChild(document.createTextNode(String(new Date().getFullYear())));
     f.appendChild(yr);
     mount.appendChild(f);
     if (window.MutationObserver) {

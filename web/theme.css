@@ -6,7 +6,7 @@
   --font: "Inter", "Segoe UI", "Helvetica Neue", Arial, system-ui, -apple-system, "Noto Sans", "Noto Sans Arabic", sans-serif;
   --head-font: "Inter", "Segoe UI", "Helvetica Neue", Arial, system-ui, "Noto Sans", "Noto Sans Arabic", sans-serif;
   --ink: #191919; --muted: #5A5A5A; --page-bg: #FFFFFF; --page-solid: #FFFFFF; --card: #FFFFFF; --head: #F7F7F4; --line: #DDDBD2; --field: #FFFFFF;
-  --accent: #D40511; --accent-dark: #A80410; --on-accent: #FFFFFF; --accent-soft: #FFF1C2; --soft-ink: #5C4400; --ring: #D40511; --link: #B5040E;
+  --accent: #D40511; --accent-dark: #A80410; --on-accent: #FFFFFF; --accent-soft: #FFF1C2; --soft-ink: #5C4400; --ring: #191919; --link: #B5040E;
   --yellow: #FFCC00; --yellow-ink: #191919;
   --green: #1E6B22; --green-bg: #DDF3DE; --green-ink: #14480A;
   --ok: #1E6B22; --ok-bg: #DDF3DE; --ok-ink: #14480A; --warn-bg: #FFEBC2; --warn-ink: #6B4300; --bad: #B3122F; --bad-bg: #FADCE1; --bad-ink: #7A0A1E;
@@ -67,7 +67,8 @@ html.dark .logo { background: #FFCC00; color: #191919; }
 .doc { max-width: 760px; margin: 0 auto; padding: 30px 22px 60px; }
 .doc h1 { font-size: 32px; margin: 0 0 10px; } .doc h2 { font-size: 18px; margin: 22px 0 6px; } .doc p, .doc li { font-size: 15.5px; line-height: 1.55; color: #333; }
 .doc .back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 800; color: #B5040E; text-decoration: none; }
-.appfoot .fsep, .appfoot .fyr { margin: 0 8px; } .appfoot a { min-height: 44px; display: inline-flex; align-items: center; }
+.appfoot .fsep { margin: 0 8px; } .appfoot a { min-height: 44px; display: inline-flex; align-items: center; }
+.appfoot .fitem { white-space: nowrap; display: inline-flex; align-items: center; }
 .gate .topbar { background: #FFCC00; color: #191919; padding: 14px 24px; display: flex; align-items: center; gap: 12px; }
 .gate .topbar .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 22px; letter-spacing: .01em; color: #191919; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .gate .topbar .sp { flex: 1; } .gate .topbar .icon-btn { color: #191919; } .gate .topbar select.lang { background: #FFFFFF; color: #191919; border-color: #191919; max-width: 190px; }
@@ -85,7 +86,7 @@ html.dark .logo { background: #FFCC00; color: #191919; }
 .face.f1 { background: #FFCC00; border-color: #FFCC00; } .face.f1 h2, .face.f1 p, .face.f1 .go, .face.f1 svg { color: #191919; } .face.f1:hover { background: #FFD633; border-color: #FFD633; }
 .face.f2, .face.f3 { background: #FFFFFF; } .face.f2 h2, .face.f2 p, .face.f2 .go, .face.f2 svg, .face.f3 h2, .face.f3 p, .face.f3 .go, .face.f3 svg { color: #191919; }
 .face.f2:hover, .face.f3:hover { background: #F7F7F4; border-color: #191919; }
-.face:focus-visible { outline: 3px solid #D40511; outline-offset: 2px; }
+.face:focus-visible { outline: 3px solid #191919; outline-offset: 2px; }
 .face .go { font-weight: 800; display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; }
 .gate .result { margin-top: 18px; }
 html.dark .gate { background: #121212; color: #F3F3F0; } html.dark .gate h1 { color: #F3F3F0; } html.dark .gate h1 em { color: #FF6B74; } html.dark .gate .lead { color: #BDBDB6; }
