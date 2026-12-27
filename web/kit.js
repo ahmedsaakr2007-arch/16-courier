@@ -220,10 +220,10 @@
     var pts = items.map(function (it, i) { return [n > 1 ? 14 + i * (w - 28) / (n - 1) : w / 2, hgt - padB - (hgt - padT - padB) * it.value / max]; });
     if (pts.length) {
       s.appendChild(K.svg('path', {d: 'M' + pts[0][0] + ',' + (hgt - padB) + ' L' + pts.map(function (p) { return p.join(','); }).join(' L') + ' L' + pts[pts.length - 1][0] + ',' + (hgt - padB) + 'Z', fill: 'url(#' + id + ')'}));
-      s.appendChild(K.svg('polyline', {points: pts.map(function (p) { return p.join(','); }).join(' '), fill: 'none', stroke: 'var(--accent)', 'stroke-width': 3, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'}));
+      s.appendChild(K.svg('polyline', {points: pts.map(function (p) { return p.join(','); }).join(' '), fill: 'none', stroke: 'var(--chart-ink, #191919)', 'stroke-width': 3, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'}));
     }
     items.forEach(function (it, i) {
-      var c = K.svg('circle', {cx: pts[i][0], cy: pts[i][1], r: 4, fill: 'var(--card)', stroke: 'var(--accent)', 'stroke-width': 2.5});
+      var c = K.svg('circle', {cx: pts[i][0], cy: pts[i][1], r: 4, fill: 'var(--card)', stroke: 'var(--chart-ink, #191919)', 'stroke-width': 2.5});
       c.appendChild(K.svg('title', {})).textContent = it.label + ': ' + it.value; s.appendChild(c);
       if (n <= 12 || i % Math.ceil(n / 10) === 0) { var tx = K.svg('text', {x: pts[i][0], y: hgt - 8, 'text-anchor': 'middle', 'font-size': 11, fill: 'var(--muted)'}); tx.textContent = it.label; s.appendChild(tx); }
     });
