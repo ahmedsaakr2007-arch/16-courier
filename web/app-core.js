@@ -133,10 +133,10 @@
       });
     }
     function stepsBlock() {
-      return h('div', {class: 'steps'},
-        h('div', {class: 'step'}, h('span', {class: 'num'}, '1'), h('h3', null, 'Book it'), h('p', null, 'A live quote from the rate card, the delivery address, then hand the parcel over at the counter or book a pickup.')),
-        h('div', {class: 'step'}, h('span', {class: 'num'}, '2'), h('h3', null, 'We collect it'), h('p', null, 'The counter scans it in and it leaves on a manifest for the destination city.')),
-        h('div', {class: 'step'}, h('span', {class: 'num'}, '3'), h('h3', null, 'It arrives'), h('p', null, 'Signed for at the door, with the cash collected from the recipient where the sender asked for it.')));
+      return h('div', {class: 'how'},
+        h('div', {class: 'howcard'}, h('span', {class: 'num'}, '1'), h('h3', null, 'Book it'), h('p', null, 'A live quote from the rate card, the delivery address, then hand the parcel over at the counter or book a pickup.')),
+        h('div', {class: 'howcard'}, h('span', {class: 'num'}, '2'), h('h3', null, 'We collect it'), h('p', null, 'The counter scans it in and it leaves on a manifest for the destination city.')),
+        h('div', {class: 'howcard'}, h('span', {class: 'num'}, '3'), h('h3', null, 'It arrives'), h('p', null, 'Signed for at the door, with the cash collected from the recipient where the sender asked for it.')));
     }
     function coverageBlock() {
       var wrap = h('div', {class: 'coverage'});
@@ -146,10 +146,10 @@
         var ul = h('ul', {class: 'regions'});
         (c.regions || []).forEach(function (r) { ul.appendChild(h('li', null, h('b', null, r.region), r.cities.join(', '))); });
         wrap.appendChild(ul);
-        var svc = h('div', {class: 'svc'});
+        var svc = h('div', {class: 'ratelist'});
         (c.services || []).forEach(function (s) {
           var days = s.sla_days === 0 ? 'Same day' : s.sla_days === 1 ? 'Next working day' : 'About ' + s.sla_days + ' working days';
-          svc.appendChild(h('div', {class: 'svcrow'}, h('b', null, s.name), h('span', null, s.note || ''), h('span', {class: 'days'}, days)));
+          svc.appendChild(h('div', {class: 'raterow'}, h('b', null, s.name), h('span', null, s.note || ''), h('span', {class: 'days'}, days)));
         });
         wrap.appendChild(svc);
         if (c.cod) wrap.appendChild(h('p', {class: 'codline'}, 'Cash on delivery: the courier collects from the recipient, the parcel holds the amount, and the sender is paid out in the hub console.'));
