@@ -47,6 +47,7 @@ html.dark .logo { background: #FFCC00; color: #191919; }
 .gate .appfoot { margin: 0; padding: 14px 22px 18px; border-top: 1px solid #DDDBD2; background: #FFFFFF; }
 .gate.signin .gate-in { display: grid; place-items: center; align-content: center; }
 .signin-card { width: 100%; max-width: 420px; background: #FFFFFF; border: 1px solid #DDDBD2; border-radius: 8px; padding: 24px; box-shadow: var(--shadow); }
+.signin-card .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 20px; color: #191919; }
 /* how it works + coverage: front-page facts, all of them read from the system */
 .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 26px 0 0; }
 .howcard { background: #FFFFFF; border: 1px solid #DDDBD2; border-radius: 8px; padding: 18px 18px 16px; box-shadow: var(--shadow); }
